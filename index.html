@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#12091f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff3d8b'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff3d8b'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Karaoke YouTube</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#12091f; --panel:#1d1230; --panel2:#281a42; --line:#3a2a5c;
+  --text:#f3eeff; --muted:#a99cc7; --accent:#ff3d8b; --accent2:#ffc83d; --ok:#3ddc97; --warn:#ff6b6b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--panel2);transition:.15s}
+button:hover{filter:brightness(1.2)}
+button.primary{background:var(--accent);color:#fff;font-weight:600}
+button.gold{background:var(--accent2);color:#2a1a00;font-weight:600}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.small{padding:6px 10px;font-size:13px}
+input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#0e0718;outline:none}
+input:focus{border-color:var(--accent)}
+.hidden{display:none!important}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;flex:1;white-space:nowrap}
+header h1 span{color:var(--accent)}
+.badge{font-size:12px;padding:4px 9px;border-radius:20px;background:var(--panel2);color:var(--muted)}
+.badge.on{background:rgba(61,220,151,.15);color:var(--ok)}
+
+/* ---------- HOST LAYOUT ---------- */
+#host{display:flex;flex-direction:column;height:100%}
+.main{flex:1;display:grid;grid-template-columns:1fr 400px;gap:14px;padding:14px;min-height:0}
+.left{display:flex;flex-direction:column;gap:12px;min-height:0}
+.right{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:0;overflow:hidden}
+
+#stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#stage.fs{border-radius:0}
+#player,#player iframe{position:absolute;inset:0;width:100%;height:100%}
+#idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#3b1660,#000)}
+#idle .big{font-size:46px}
+#idle h2{font-size:24px}
+#idle p{color:var(--muted)}
+#nextBar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px;display:flex;align-items:center;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,.85) 40%);pointer-events:none;font-size:clamp(13px,1.6vw,22px)}
+#nextBar .lbl{background:var(--accent);color:#fff;padding:3px 10px;border-radius:6px;font-weight:700;white-space:nowrap}
+#nextBar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;text-shadow:0 1px 4px #000}
+#nextBar .by{color:var(--accent2);white-space:nowrap}
+#qrMini{position:absolute;top:10px;right:10px;background:#fff;padding:6px;border-radius:8px;display:none;text-align:center;color:#000;font-size:11px;font-weight:700}
+#stage.fs #qrMini.show{display:block}
+#qrMini img{width:90px;height:90px;display:block}
+
+.nowCard{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.nowCard .info{flex:1;min-width:0}
+.nowCard .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.nowCard .title{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowCard .ctrls{display:flex;gap:6px;flex-wrap:wrap}
+.nextCard{border-color:var(--accent)}
+.nextCard .title{color:var(--accent2)}
+
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border-radius:0;background:transparent;padding:12px;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.act{color:var(--text);border-bottom-color:var(--accent)}
+.tabs .cnt{background:var(--accent);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px}
+.pane{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.searchRow{display:flex;gap:8px}
+.searchRow input{flex:1}
+.hint{font-size:12px;color:var(--muted)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.toggle input{width:auto}
+
+.song{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:var(--panel2)}
+.song img{width:96px;height:54px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#000}
+.song .meta{flex:1;min-width:0}
+.song .t{font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.song .c{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .acts{display:flex;flex-direction:column;gap:5px}
+.song .num{width:26px;text-align:center;font-weight:800;color:var(--accent);font-size:18px;flex-shrink:0}
+.song.prio{outline:1px solid var(--accent2)}
+.tag{font-size:11px;padding:1px 6px;border-radius:5px;background:var(--accent2);color:#2a1a00;font-weight:700;margin-right:4px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+
+.qrBox{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qrBox img{width:230px;height:230px;background:#fff;padding:10px;border-radius:12px}
+.code{font-size:30px;letter-spacing:6px;font-weight:800;color:var(--accent2)}
+.link{word-break:break-all;font-size:13px;color:var(--muted);background:#0e0718;padding:8px;border-radius:8px;width:100%}
+.guests{width:100%;text-align:left}
+.guests li{list-style:none;padding:6px 10px;background:var(--panel2);border-radius:8px;margin-top:5px;font-size:14px}
+.warnBox{background:rgba(255,107,107,.12);border:1px solid var(--warn);color:#ffc9c9;border-radius:10px;padding:10px;font-size:13px;text-align:left}
+
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+legend{padding:0 6px;color:var(--accent2);font-weight:700}
+label.f{font-size:13px;color:var(--muted)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.modal h3{font-size:17px}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:200;max-width:90%;text-align:center;transition:.2s;opacity:0;pointer-events:none}
+#toast.show{opacity:1}
+
+/* ---------- GUEST ---------- */
+#guest{display:flex;flex-direction:column;height:100%}
+#guest .pane{padding:14px}
+.gNow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.gNow .lbl{font-size:12px;color:var(--muted)}
+.gNow .t{font-weight:700}
+.gNow.next{border-color:var(--accent)}
+.gNow.next .t{color:var(--accent2)}
+.connecting{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;flex:1;text-align:center;padding:30px}
+.spin{width:40px;height:40px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:900px){
+  .main{grid-template-columns:1fr;overflow:auto}
+  .right{min-height:70vh}
+  .nowCard .ctrls button{padding:8px 10px}
+  .song img{width:80px;height:45px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HOST ===================== -->
+<div id="host" class="hidden">
+  <header>
+    <h1>🎤 <span>Karaoke</span> YouTube</h1>
+    <button id="btnAccount" class="small ghost">👤 Đăng nhập YouTube</button>
+    <span id="peerBadge" class="badge">Đang mở phòng…</span>
+  </header>
+  <div class="main">
+    <div class="left">
+      <div id="stage">
+        <div id="player"></div>
+        <div id="idle">
+          <div class="big">🎶</div>
+          <h2>Chưa có bài nào đang phát</h2>
+          <p>Tìm bài ở khung bên phải, hoặc quét mã QR bằng điện thoại để chọn bài.</p>
+        </div>
+        <div id="nextBar" class="hidden">
+          <span class="lbl">TIẾP THEO</span>
+          <span class="t" id="nextBarTitle"></span>
+          <span class="by" id="nextBarBy"></span>
+        </div>
+        <div id="qrMini"><img id="qrMiniImg" alt=""><div>QUÉT CHỌN BÀI</div></div>
+      </div>
+
+      <div class="nowCard">
+        <div class="info">
+          <div class="lbl">▶ Đang hát</div>
+          <div class="title" id="nowTitle">—</div>
+        </div>
+        <div class="ctrls">
+          <button id="btnPlay" title="Tạm dừng / Phát">⏯</button>
+          <button id="btnRestart" title="Hát lại từ đầu">⟲</button>
+          <button id="btnSkip" class="primary" title="Qua bài">⏭ Qua bài</button>
+          <button id="btnFs" title="Toàn màn hình">⛶</button>
+        </div>
+      </div>
+      <div class="nowCard nextCard">
+        <div class="info">
+          <div class="lbl">⏭ Bài tiếp theo</div>
+          <div class="title" id="nextTitle">— Chưa có —</div>
+        </div>
+        <span class="badge" id="queueCountBadge">0 bài chờ</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="tabs">
+        <button data-tab="search" class="act">🔍 Tìm bài</button>
+        <button data-tab="queue">📋 Chờ <span class="cnt" id="qCnt">0</span></button>
+        <button data-tab="guest">📱 Khách</button>
+        <button data-tab="settings">⚙️</button>
+      </div>
+
+      <!-- search -->
+      <div class="pane" id="pane-search">
+        <div class="searchRow">
+          <input id="q" placeholder="Tên bài hát, ca sĩ…" autocomplete="off">
+          <button class="primary" id="btnSearch">Tìm</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="onlyKara" checked> Chỉ hiện bài karaoke</label>
+        <div class="searchRow">
+          <button class="small ghost" id="btnOpenYt" style="flex:1">▶ Mở YouTube tìm</button>
+          <button class="small gold" id="btnPaste" style="flex:1">📋 Dán link đã copy</button>
+        </div>
+        <div id="results"><div class="empty">Nhập tên bài hát để tìm bản karaoke trên YouTube.</div></div>
+      </div>
+
+      <!-- queue -->
+      <div class="pane hidden" id="pane-queue">
+        <div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+          <span class="hint">Bài sẽ phát lần lượt từ trên xuống.</span>
+          <button class="small ghost" id="btnClear">Xóa hết</button>
+        </div>
+        <div id="queueList"></div>
+      </div>
+
+      <!-- guest -->
+      <div class="pane hidden" id="pane-guest">
+        <div class="qrBox">
+          <div class="hint">Khách dùng điện thoại quét mã này để chọn bài</div>
+          <img id="qrImg" alt="QR">
+          <div>Mã phòng: <span class="code" id="roomCode">----</span></div>
+          <div class="link" id="guestLink"></div>
+          <details style="width:100%" class="hint">
+            <summary style="cursor:pointer;color:var(--accent2);font-weight:700;font-size:14px">👑 Mã QR cho điện thoại QUẢN TRỊ (toàn quyền)</summary>
+            <div class="qrBox" style="margin-top:10px">
+              <img id="qrAdmin" alt="QR admin">
+              <div>Quét bằng điện thoại của bạn, nhập mật khẩu quản trị (mặc định 1234) là điều khiển được: chọn bài, ưu tiên, xóa, đổi thứ tự, qua bài, tạm dừng.</div>
+              <div class="link" id="adminLink"></div>
+            </div>
+          </details>
+          <div style="display:flex;gap:8px">
+            <button class="small" id="btnCopy">📋 Sao chép link</button>
+            <button class="small ghost" id="btnNewRoom">🔄 Đổi mã phòng</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="showQrFs" checked> Hiện QR nhỏ khi xem toàn màn hình</label>
+          <div id="fileWarn" class="warnBox hidden">
+            ⚠️ Bạn đang mở file trực tiếp từ máy (file://). Điện thoại khách <b>không mở được</b> địa chỉ này.
+            Hãy đóng trang này và bấm đúp file <b>CHAY KARAOKE.bat</b> (cùng thư mục). Mã QR sẽ tự đúng, khách chỉ cần dùng chung wifi.
+          </div>
+          <div class="guests">
+            <div class="hint">Khách đang kết nối: <b id="gCount">0</b></div>
+            <ul id="guestList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- settings -->
+      <div class="pane hidden" id="pane-settings">
+        <fieldset>
+          <legend>Tài khoản YouTube</legend>
+          <div id="accInfo" class="hint"></div>
+          <button class="primary" id="btnLogin">👤 Đăng nhập tài khoản YouTube / Google</button>
+          <button id="btnLoginDone">✅ Tôi đã đăng nhập xong</button>
+          <button class="ghost small" id="btnLogout">Đăng xuất</button>
+          <div class="hint">Đăng nhập 1 lần, trình duyệt sẽ tự nhớ. Video phát trong phần mềm sẽ dùng tài khoản này
+            (tài khoản Premium sẽ không có quảng cáo). Nên dùng <b>Chrome</b> hoặc <b>Edge</b>. Safari trên iPhone có thể không nhận tài khoản trong video nhúng.</div>
+        </fieldset>
+        <fieldset>
+          <legend>Đổi mật khẩu quản trị / ưu tiên</legend>
+          <label class="f">Mật khẩu hiện tại (mặc định 1234)</label>
+          <input id="pwOld" type="password" inputmode="numeric">
+          <label class="f">Mật khẩu mới</label>
+          <input id="pwNew" type="password" inputmode="numeric">
+          <label class="f">Nhập lại mật khẩu mới</label>
+          <input id="pwNew2" type="password" inputmode="numeric">
+          <button class="gold" id="btnChangePw">Đổi mật khẩu</button>
+        </fieldset>
+        <fieldset>
+          <legend>Địa chỉ web cho khách</legend>
+          <label class="f">Để trống = dùng địa chỉ hiện tại. Chỉ cần nếu bạn mở file từ máy nhưng đã đưa bản giống hệt lên mạng.</label>
+          <input id="baseUrl" placeholder="https://ten-ban.github.io/karaoke.html">
+          <button id="btnSaveUrl">Lưu</button>
+        </fieldset>
+        <fieldset>
+          <legend>Thêm bằng link</legend>
+          <label class="f">Dán link YouTube</label>
+          <input id="linkIn" placeholder="https://www.youtube.com/watch?v=...">
+          <button id="btnAddLink">Thêm vào danh sách chờ</button>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GUEST ===================== -->
+<div id="guest" class="hidden">
+  <header>
+    <h1>🎤 <span>Chọn bài</span></h1>
+    <span id="gBadge" class="badge">Đang kết nối…</span>
+  </header>
+  <div id="gConnecting" class="connecting">
+    <div class="spin"></div>
+    <div id="gConnMsg">Đang kết nối tới phòng karaoke…</div>
+    <button id="gRetry" class="hidden primary">Thử lại</button>
+  </div>
+  <div id="gMain" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div style="padding:12px 14px 0;display:flex;flex-direction:column;gap:8px">
+      <div class="gNow"><div class="lbl">▶ Đang hát</div><div class="t" id="gNow">—</div></div>
+      <div class="gNow next"><div class="lbl">⏭ Tiếp theo</div><div class="t" id="gNext">—</div></div>
+      <div id="adminBar" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap">
+        <button data-cmd="pause" style="flex:1">⏯ Dừng/Phát</button>
+        <button data-cmd="restart" style="flex:1">⟲ Hát lại</button>
+        <button data-cmd="skip" class="primary" style="flex:1">⏭ Qua bài</button>
+        <button data-cmd="clear" class="ghost" style="flex:1">🗑 Xóa hết</button>
+      </div>
+    </div>
+    <div class="tabs" style="margin-top:10px">
+      <button data-gtab="search" class="act">🔍 Tìm bài</button>
+      <button data-gtab="queue">📋 Danh sách <span class="cnt" id="gqCnt">0</span></button>
+    </div>
+    <div class="pane" id="gpane-search">
+      <div class="searchRow">
+        <input id="gq" placeholder="Tên bài hát, ca sĩ…" autocomplete="off">
+        <button class="primary" id="gBtnSearch">Tìm</button>
+      </div>
+      <div class="searchRow">
+        <button class="small ghost" id="gOpenYt" style="flex:1">▶ Mở YouTube tìm</button>
+        <button class="small gold" id="gPaste" style="flex:1">📋 Dán link đã copy</button>
+      </div>
+      <div class="hint">Tên của bạn: <b id="gName"></b> · <a href="#" id="gRename" style="color:var(--accent)">đổi</a></div>
+      <div id="gResults"><div class="empty">Tìm bài hát bạn muốn hát nhé!</div></div>
+    </div>
+    <div class="pane hidden" id="gpane-queue"><div id="gQueue"></div></div>
+  </div>
+</div>
+
+<!-- modal -->
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <h3 id="mTitle"></h3>
+    <div id="mText" class="hint"></div>
+    <input id="mInput">
+    <div class="row">
+      <button class="ghost" id="mCancel">Hủy</button>
+      <button class="primary" id="mOk">OK</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('kara_'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('kara_'+k, JSON.stringify(v)); }catch(e){} }
+};
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function decode(s){ const t=document.createElement('textarea'); t.innerHTML=s; return t.value; }
+function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+function ask(title, text, opts={}){
+  return new Promise(res=>{
+    $('#mTitle').textContent=title; $('#mText').textContent=text||'';
+    const inp=$('#mInput'); inp.value=opts.value||''; inp.type=opts.type||'text';
+    inp.inputMode=opts.type==='password'?'numeric':'text'; inp.placeholder=opts.placeholder||'';
+    $('#modal').classList.remove('hidden'); setTimeout(()=>inp.focus(),50);
+    const done=v=>{ $('#modal').classList.add('hidden'); $('#mOk').onclick=$('#mCancel').onclick=inp.onkeydown=null; res(v); };
+    $('#mOk').onclick=()=>done(inp.value);
+    $('#mCancel').onclick=()=>done(null);
+    inp.onkeydown=e=>{ if(e.key==='Enter') done(inp.value); if(e.key==='Escape') done(null); };
+  });
+}
+
+const KARA_WORDS = ['karaoke','karaokê','beat','ktv','instrumental','tone nam','tone nữ','tone nu','song ca thiếu','thiếu giọng','minus one','backing track','nhạc nền','sing along','off vocal','lyrics karaoke'];
+function isKaraoke(title){
+  const t = title.toLowerCase();
+  return KARA_WORDS.some(w => t.includes(w));
+}
+
+/* Tìm bài KHÔNG cần API key: thử lần lượt nhiều máy chủ tìm kiếm YouTube miễn phí (Piped / Invidious).
+   Máy chủ nào trả lời trước thì dùng, và được nhớ lại cho lần sau. */
+const PIPED = ['https://pipedapi.kavin.rocks','https://api.piped.private.coffee','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi.reallyaweso.me','https://piped-api.lunar.icu'];
+const INVID = ['https://inv.nadeko.net','https://invidious.nerdvpn.de','https://yewtu.be','https://invidious.privacyredirect.com','https://iv.melmac.space','https://invidious.f5.si'];
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]); }
+async function searchPiped(base, q){
+  const r = await withTimeout(fetch(base+'/search?filter=videos&q='+encodeURIComponent(q)), 8000);
+  const j = await r.json();
+  const items = (j.items||[]).filter(x=>x.url && x.url.includes('watch?v=')).map(x=>({
+    id: x.url.split('v=')[1].slice(0,11), title: decode(x.title||''), channel: decode(x.uploaderName||''),
+    thumb: 'https://i.ytimg.com/vi/'+x.url.split('v=')[1].slice(0,11)+'/mqdefault.jpg', dur: +x.duration||0
+  }));
+  if(!items.length) throw new Error('empty'); return items;
+}
+async function searchInvid(base, q){
+  const r = await withTimeout(fetch(base+'/api/v1/search?type=video&region=VN&q='+encodeURIComponent(q)), 8000);
+  const j = await r.json();
+  const items = (Array.isArray(j)?j:[]).filter(x=>x.videoId).map(x=>({
+    id: x.videoId, title: decode(x.title||''), channel: decode(x.author||''),
+    thumb: 'https://i.ytimg.com/vi/'+x.videoId+'/mqdefault.jpg', dur: +x.lengthSeconds||0
+  }));
+  if(!items.length) throw new Error('empty'); return items;
+}
+async function ytSearch(q, onlyKara=true){
+  const query = onlyKara && !/karaoke/i.test(q) ? q + ' karaoke' : q;
+  const all = [...PIPED.map(b=>['p',b]), ...INVID.map(b=>['i',b])];
+  const last = LS.get('lastSrc', null);
+  if(last){ const i = all.findIndex(x=>x[1]===last[1]); if(i>0){ all.splice(i,1); all.unshift(last); } }
+  let items = null;
+  // thử từng nhóm 4 máy chủ song song cho nhanh
+  for(let i=0; i<all.length && !items; i+=4){
+    const group = all.slice(i,i+4);
+    try{
+      items = await Promise.any(group.map(([t,b]) => (t==='p'?searchPiped(b,query):searchInvid(b,query)).then(r=>{ LS.set('lastSrc',[t,b]); return r; })));
+    }catch(e){}
+  }
+  if(!items) throw new Error('NOSRC');
+  if(onlyKara) items = items.filter(x => isKaraoke(x.title) || /karaoke/i.test(x.channel));
+  return items;
+}
+function openYouTube(q){
+  const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent((q||'') + ' karaoke');
+  window.open(url, '_blank');
+}
+async function readClipboard(){
+  try{ return await navigator.clipboard.readText(); }catch(e){ return null; }
+}
+
+function songHTML(s, actions, extra=''){
+  return `<div class="song ${s.prio?'prio':''}">${extra}
+    <img src="${esc(s.thumb||('https://i.ytimg.com/vi/'+s.id+'/mqdefault.jpg'))}" loading="lazy" alt="">
+    <div class="meta"><div class="t">${s.prio?'<span class="tag">ƯU TIÊN</span>':''}${esc(s.title)}</div>
+    <div class="c">${esc(s.channel||'')}${s.by?' · 🙋 '+esc(s.by):''}</div></div>
+    <div class="acts">${actions}</div></div>`;
+}
+
+function parseYtId(url){
+  const m = String(url).match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+  if(m) return m[1];
+  if(/^[A-Za-z0-9_-]{11}$/.test(url.trim())) return url.trim();
+  return null;
+}
+
+/* ================= ROUTER ================= */
+const params = new URLSearchParams(location.search);
+const ROOM = params.get('room');
+if(ROOM) startGuest(ROOM.toUpperCase()); else startHost();
+
+/* ================= HOST ================= */
+function startHost(){
+  $('#host').classList.remove('hidden');
+  if(location.protocol === 'file:'){
+    const w = document.createElement('div');
+    w.className = 'warnBox'; w.style.cssText = 'margin:10px 14px 0';
+    w.style.borderColor = 'var(--accent2)'; w.style.background = 'rgba(255,200,61,.1)'; w.style.color = 'var(--text)';
+    w.innerHTML = 'ℹ️ Đang chạy kiểu <b>mở file trực tiếp</b>: bài hát sẽ phát trong <b>cửa sổ YouTube riêng</b> (dùng tài khoản YouTube của máy). '
+      + 'Muốn video phát ngay trong phần mềm và cho khách quét QR chọn bài: đóng trang này, bấm đúp file <b>CHAY KARAOKE.bat</b>.';
+    $('#host').insertBefore(w, $('.main'));
+  }
+  if(!LS.get('pw',null)) LS.set('pw','1234');
+
+  let queue = LS.get('queue', []);
+  let now = LS.get('now', null);
+  let ytPlayer = null, ytReady = false;
+  let peer = null; const conns = new Map(); // peerId -> {conn,name}
+
+  const save = ()=>{ LS.set('queue',queue); LS.set('now',now); };
+
+  /* --- tabs --- */
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('act',x===b));
+    ['search','queue','guest','settings'].forEach(t=>$('#pane-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+  });
+
+  /* --- render --- */
+  function render(){
+    $('#qCnt').textContent = queue.length;
+    $('#queueCountBadge').textContent = queue.length + ' bài chờ';
+    $('#nowTitle').textContent = now ? now.title + (now.by?'  — 🙋 '+now.by:'') : '—';
+    const nx = queue[0];
+    $('#nextTitle').textContent = nx ? nx.title + (nx.by?'  — 🙋 '+nx.by:'') : '— Chưa có —';
+    $('#nextBar').classList.toggle('hidden', !now);
+    $('#nextBarTitle').textContent = nx ? nx.title : 'Chưa có bài — mời chọn thêm!';
+    $('#nextBarBy').textContent = nx && nx.by ? '🙋 '+nx.by : '';
+    $('#idle').classList.toggle('hidden', !!now && location.protocol!=='file:');
+    if(typeof renderPop==='function') renderPop();
+
+    $('#queueList').innerHTML = queue.length ? queue.map((s,i)=>songHTML(s,
+      `${i>0?`<button class="small gold" data-prio="${s.uid}" title="Đưa lên đầu">⬆ Ưu tiên</button>`:''}
+       <button class="small" data-play="${s.uid}" title="Phát ngay">▶</button>
+       <button class="small ghost" data-del="${s.uid}" title="Xóa">✕</button>`,
+      `<div class="num">${i+1}</div>`)).join('')
+      : '<div class="empty">Danh sách chờ trống.</div>';
+    broadcast();
+  }
+
+  $('#queueList').onclick = async e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.del){ queue = queue.filter(s=>s.uid!==b.dataset.del); save(); render(); }
+    if(b.dataset.prio){ if(await checkPw()) { prioritize(b.dataset.prio); toast('Đã đưa lên đầu danh sách'); } }
+    if(b.dataset.play){
+      if(!(await checkPw('Phát ngay bài này (bỏ qua bài đang hát)?'))) return;
+      const s = queue.find(x=>x.uid===b.dataset.play); queue = queue.filter(x=>x!==s); playSong(s);
+    }
+  };
+  $('#btnClear').onclick = async ()=>{ if(!queue.length) return; if(await checkPw('Xóa toàn bộ danh sách chờ?')){ queue=[]; save(); render(); } };
+
+  async function checkPw(text='Chọn ưu tiên cần nhập mật khẩu'){
+    const v = await ask('🔒 Nhập mật khẩu', text, {type:'password', placeholder:'Mật khẩu'});
+    if(v===null) return false;
+    if(v === LS.get('pw','1234')) return true;
+    toast('❌ Sai mật khẩu'); return false;
+  }
+
+  function prioritize(u){
+    const i = queue.findIndex(s=>s.uid===u); if(i<0) return;
+    const [s] = queue.splice(i,1); s.prio = true; queue.unshift(s); save(); render();
+  }
+
+  function addSong(song, by, prio=false){
+    const s = {uid:uid(), id:song.id, title:song.title, channel:song.channel||'', thumb:song.thumb||'', dur:Math.max(0,Math.min(+song.dur||0,7200)), by:by||'', prio};
+    if(!now){ playSong(s); }
+    else { prio ? queue.unshift(s) : queue.push(s); save(); render(); }
+    return s;
+  }
+
+  /* --- player --- */
+  const POPUP = location.protocol === 'file:';
+  let ytWin = null, elapsed = 0, paused = false;
+  if(POPUP){
+    $('#idle').querySelector('h2').textContent = 'Video phát ở cửa sổ YouTube';
+    $('#idle').querySelector('p').innerHTML = 'Chọn bài ở khung bên phải. Kéo cửa sổ YouTube sang màn hình TV/máy chiếu, bấm <b>F</b> để xem toàn màn hình.';
+    $('#idle').insertAdjacentHTML('beforeend', '<div id="popInfo" style="display:flex;flex-direction:column;gap:10px;align-items:center"></div>');
+    setInterval(()=>{
+      if(!now) return;
+      if(!paused) elapsed++;
+      renderPop();
+      if(now.dur && !paused && elapsed >= now.dur + 8) next();
+    }, 1000);
+  }
+  const fmt = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  function renderPop(){
+    if(!POPUP) return;
+    $('#idle').classList.remove('hidden');
+    const nx = queue[0];
+    $('#popInfo').innerHTML = now
+      ? `<div style="font-size:22px;font-weight:800">▶ ${esc(now.title)}</div>
+         <div style="font-size:18px">${now.dur ? (paused?'⏸ Đã tạm dừng đếm giờ · ':'')+'Tự chuyển bài sau <b>'+fmt(Math.max(0,now.dur+8-elapsed))+'</b>' : 'Hát xong bấm <b>⏭ Qua bài</b>'}</div>
+         <div style="font-size:20px;color:var(--accent2)">⏭ Tiếp theo: ${nx?esc(nx.title)+(nx.by?' — 🙋 '+esc(nx.by):''):'chưa có'}</div>
+         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+           <button class="primary" id="popOpen">🔁 Mở lại cửa sổ YouTube</button>
+           ${now.dur?'<button id="popMore">+30 giây</button>':''}
+         </div>`
+      : '';
+    const o = $('#popOpen'); if(o) o.onclick = ()=> openWin(true);
+    const m = $('#popMore'); if(m) m.onclick = ()=>{ now.dur += 30; renderPop(); };
+  }
+  function openWin(force){
+    if(!now) return;
+    const url = 'https://www.youtube.com/watch?v=' + now.id;
+    try{
+      if(ytWin && !ytWin.closed && !force){ ytWin.location.href = url; return; }
+    }catch(e){}
+    ytWin = window.open(url, 'karaokeYT', 'width=1280,height=760');
+    if(!ytWin) toast('Trình duyệt chặn cửa sổ mới: bấm “Cho phép cửa sổ bật lên” trên thanh địa chỉ, rồi bấm 🔁');
+  }
+
+  window.onYouTubeIframeAPIReady = ()=>{
+    ytPlayer = new YT.Player('player', {
+      width:'100%', height:'100%',
+      playerVars:Object.assign({ autoplay:1, rel:0, playsinline:1, modestbranding:1, fs:0 },
+        location.protocol.startsWith('http') ? { origin: location.origin, widget_referrer: location.href } : {}),
+      events:{
+        onReady:()=>{ ytReady = true; if(now) ytPlayer.loadVideoById(now.id); },
+        onStateChange:e=>{ if(e.data === YT.PlayerState.ENDED) next(); },
+        onError:e=>{ if(e.data===153){ toast('⚠️ Lỗi 153: cần mở phần mềm bằng link web (Netlify), không mở file trực tiếp'); return; } toast('⚠️ Video không phát được (mã '+e.data+'), chuyển bài'); setTimeout(next, 1500); }
+      }
+    });
+  };
+  if(!POPUP){ const tag = document.createElement('script'); tag.src='https://www.youtube.com/iframe_api'; document.head.appendChild(tag); }
+
+  function playSong(s){
+    now = s || null; save(); render();
+    if(POPUP){ elapsed = 0; paused = false; renderPop(); if(now) openWin(false); else { try{ ytWin && ytWin.close(); }catch(e){} } return; }
+    if(!ytReady) return;
+    if(now) ytPlayer.loadVideoById(now.id); else ytPlayer.stopVideo();
+  }
+  function next(){ playSong(queue.shift() || null); }
+
+  $('#btnSkip').onclick = ()=>{ if(now) next(); };
+  $('#btnRestart').onclick = ()=>{ if(POPUP){ if(now){ elapsed=0; openWin(false); } return; } if(ytReady && now){ ytPlayer.seekTo(0,true); ytPlayer.playVideo(); } };
+  $('#btnPlay').onclick = ()=>{
+    if(POPUP){ if(now){ paused=!paused; renderPop(); toast(paused?'Đã tạm dừng đếm giờ (nhớ tạm dừng cả video YouTube)':'Tiếp tục đếm giờ'); } return; }
+    if(!ytReady || !now) return;
+    ytPlayer.getPlayerState()===YT.PlayerState.PLAYING ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+  };
+  $('#btnFs').onclick = ()=>{
+    const st = $('#stage');
+    if(document.fullscreenElement || document.webkitFullscreenElement){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    } else {
+      const f = st.requestFullscreen || st.webkitRequestFullscreen;
+      if(f) f.call(st); else toast('Thiết bị không hỗ trợ toàn màn hình');
+    }
+  };
+  const fsChange = ()=> $('#stage').classList.toggle('fs', !!(document.fullscreenElement||document.webkitFullscreenElement));
+  document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
+
+  /* --- search --- */
+  let lastResults = [];
+  async function doSearch(){
+    const q = $('#q').value.trim(); if(!q) return;
+    $('#results').innerHTML = '<div class="empty">Đang tìm…</div>';
+    try{
+      lastResults = await ytSearch(q, $('#onlyKara').checked);
+      $('#results').innerHTML = lastResults.length ? lastResults.map((s,i)=>songHTML(s,
+        `<button class="small primary" data-add="${i}">＋ Chọn</button>
+         <button class="small gold" data-addp="${i}">⬆ Ưu tiên</button>`)).join('')
+        : '<div class="empty">Không tìm thấy bản karaoke nào. Thử từ khóa khác.</div>';
+    }catch(err){
+      $('#results').innerHTML = '<div class="empty">Không tìm được lúc này.<br>Bấm <b>▶ Mở YouTube tìm</b>, chọn bài, bấm <b>Chia sẻ → Sao chép liên kết</b>, rồi quay lại bấm <b>📋 Dán link đã copy</b>.</div>';
+    }
+  }
+  $('#btnSearch').onclick = doSearch;
+  $('#q').onkeydown = e=>{ if(e.key==='Enter') doSearch(); };
+  $('#results').onclick = async e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.add!==undefined){ addSong(lastResults[b.dataset.add]); toast(now && queue.length ? '✅ Đã thêm vào danh sách chờ (#'+queue.length+')' : '▶ Đang phát'); }
+    if(b.dataset.addp!==undefined){ if(await checkPw()){ addSong(lastResults[b.dataset.addp], '', true); toast('⬆ Đã thêm lên đầu danh sách'); } }
+  };
+
+  /* --- settings --- */
+  /* --- tài khoản YouTube --- */
+  const LOGIN_URL = 'https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue=' + encodeURIComponent('https://www.youtube.com/');
+  function renderAcc(){
+    const a = LS.get('account', null);
+    $('#btnAccount').textContent = a ? '👤 ' + a : '👤 Đăng nhập YouTube';
+    $('#btnAccount').classList.toggle('ghost', !a);
+    $('#accInfo').innerHTML = a ? 'Đang dùng tài khoản: <b>'+esc(a)+'</b>' : 'Chưa đăng nhập.';
+    $('#btnLoginDone').classList.toggle('hidden', !!a);
+    $('#btnLogout').classList.toggle('hidden', !a);
+  }
+  function openLogin(){ window.open(LOGIN_URL, '_blank'); toast('Đăng nhập ở tab mới, xong quay lại bấm “Tôi đã đăng nhập xong”'); }
+  $('#btnAccount').onclick = ()=>{
+    document.querySelector('[data-tab="settings"]').click();
+    if(!LS.get('account', null)) openLogin();
+  };
+  $('#btnLogin').onclick = openLogin;
+  $('#btnLoginDone').onclick = async ()=>{
+    const n = await ask('Lưu tài khoản','Nhập tên hoặc email tài khoản để hiển thị (chỉ lưu trong máy này)',{placeholder:'vd: ten@gmail.com'});
+    if(n && n.trim()){ LS.set('account', n.trim()); renderAcc(); toast('✅ Đã lưu. Video sẽ phát bằng tài khoản này');
+      if(ytReady && now){ const t = ytPlayer.getCurrentTime(); ytPlayer.loadVideoById(now.id, t); } }
+  };
+  $('#btnLogout').onclick = ()=>{
+    LS.set('account', null); renderAcc();
+    window.open('https://www.youtube.com/logout', '_blank');
+  };
+  renderAcc();
+
+  $('#btnOpenYt').onclick = ()=> openYouTube($('#q').value.trim());
+  $('#btnPaste').onclick = async ()=>{
+    let t = await readClipboard();
+    if(!t) t = await ask('Dán link YouTube','Giữ ngón tay vào ô bên dưới → Dán',{placeholder:'https://youtu.be/...'});
+    if(!t) return;
+    $('#linkIn').value = t; $('#btnAddLink').click();
+  };
+  $('#btnChangePw').onclick = ()=>{
+    const o=$('#pwOld').value, n=$('#pwNew').value, n2=$('#pwNew2').value;
+    if(o !== LS.get('pw','1234')) return toast('❌ Mật khẩu hiện tại không đúng');
+    if(n.length < 4) return toast('Mật khẩu mới tối thiểu 4 ký tự');
+    if(n !== n2) return toast('Hai lần nhập mật khẩu mới không khớp');
+    LS.set('pw', n); $('#pwOld').value=$('#pwNew').value=$('#pwNew2').value=''; toast('✅ Đã đổi mật khẩu');
+  };
+  $('#baseUrl').value = LS.get('baseUrl','');
+  $('#btnSaveUrl').onclick = ()=>{ LS.set('baseUrl', $('#baseUrl').value.trim()); updateQR(); toast('Đã lưu'); };
+  $('#btnAddLink').onclick = ()=>{
+    const id = parseYtId($('#linkIn').value); if(!id) return toast('Link không hợp lệ');
+    addSong({id, title:'Video YouTube ('+id+')', channel:'', thumb:''});
+    $('#linkIn').value=''; toast('✅ Đã thêm');
+    fetch('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+id).then(r=>r.json()).then(j=>{
+      [now,...queue].forEach(s=>{ if(s && s.id===id && s.title.startsWith('Video YouTube')){ s.title=j.title; s.channel=j.author_name; } });
+      save(); render();
+    }).catch(()=>{});
+  };
+
+  /* --- guests (PeerJS) --- */
+  let room = LS.get('room', null);
+  if(!room){ room = genRoom(); LS.set('room', room); }
+  function genRoom(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return s; }
+
+  function guestUrl(){
+    const base = LS.get('baseUrl','') || (location.origin + location.pathname);
+    return base.split('?')[0].split('#')[0] + '?room=' + room;
+  }
+  function updateQR(){
+    const url = guestUrl();
+    $('#roomCode').textContent = room; $('#guestLink').textContent = url;
+    const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(url);
+    $('#qrImg').src = qr; $('#qrMiniImg').src = qr;
+    $('#adminLink').textContent = url + '&admin=1';
+    $('#qrAdmin').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(url + '&admin=1');
+    $('#fileWarn').classList.toggle('hidden', !(location.protocol==='file:' && !LS.get('baseUrl','')));
+  }
+  $('#btnCopy').onclick = ()=>{ navigator.clipboard?.writeText(guestUrl()).then(()=>toast('Đã sao chép link')).catch(()=>toast(guestUrl())); };
+  $('#btnNewRoom').onclick = ()=>{ room = genRoom(); LS.set('room',room); conns.forEach(c=>c.conn.close()); conns.clear(); renderGuests(); openPeer(); };
+  const showQr = LS.get('showQrFs', true); $('#showQrFs').checked = showQr; $('#qrMini').classList.toggle('show', showQr);
+  $('#showQrFs').onchange = e=>{ LS.set('showQrFs', e.target.checked); $('#qrMini').classList.toggle('show', e.target.checked); };
+
+  function renderGuests(){
+    $('#gCount').textContent = conns.size;
+    $('#guestList').innerHTML = [...conns.values()].map(c=>`<li>${c.admin?'👑':'📱'} ${esc(c.name||'Khách')}${c.admin?' <b style="color:var(--accent2)">(quản trị)</b>':''}</li>`).join('');
+  }
+  function publicState(){
+    const strip = s => s && ({uid:s.uid,id:s.id,title:s.title,channel:s.channel,thumb:s.thumb,by:s.by,prio:s.prio});
+    return {t:'state', now:strip(now), queue:queue.map(strip)};
+  }
+  function broadcast(){ const st = publicState(); conns.forEach(c=>{ try{ c.conn.send(st); }catch(e){} }); }
+
+  function openPeer(){
+    if(peer){ try{ peer.destroy(); }catch(e){} }
+    updateQR();
+    if(typeof Peer === 'undefined'){ $('#peerBadge').textContent='Không tải được PeerJS'; return; }
+    $('#peerBadge').className='badge'; $('#peerBadge').textContent='Đang mở phòng…';
+    peer = new Peer('karaoke-yt-' + room);
+    peer.on('open', ()=>{ $('#peerBadge').className='badge on'; $('#peerBadge').textContent='Phòng '+room+' · sẵn sàng'; });
+    peer.on('error', err=>{
+      if(err.type==='unavailable-id'){ room = genRoom(); LS.set('room',room); setTimeout(openPeer,300); return; }
+      $('#peerBadge').className='badge'; $('#peerBadge').textContent='Mất kết nối – thử lại…';
+      if(['network','server-error','socket-error','socket-closed'].includes(err.type)) setTimeout(openPeer, 4000);
+    });
+    peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch(e){} });
+    peer.on('connection', conn=>{
+      conn.on('open', ()=>{ conns.set(conn.peer, {conn, name:'Khách'}); renderGuests(); conn.send(publicState()); });
+      conn.on('close', ()=>{ conns.delete(conn.peer); renderGuests(); });
+      conn.on('data', d=>handleGuest(conn, d));
+    });
+  }
+
+  async function handleGuest(conn, d){
+    if(!d || typeof d!=='object') return;
+    const info = conns.get(conn.peer);
+    if(d.t==='hello'){
+      if(!info) return;
+      info.name = String(d.name||'Khách').slice(0,30);
+      if(d.admin){
+        info.admin = d.pw === LS.get('pw','1234');
+        conn.send({t:'role', admin:info.admin});
+        if(info.admin) toast('👑 '+info.name+' đã vào quyền quản trị');
+      }
+      renderGuests(); return;
+    }
+    if(d.t==='cmd'){
+      if(!info || !info.admin){ conn.send({t:'msg', text:'⛔ Bạn không có quyền quản trị'}); return; }
+      const i = queue.findIndex(s=>s.uid===d.uid);
+      switch(d.op){
+        case 'skip': if(now) next(); break;
+        case 'pause': $('#btnPlay').click(); break;
+        case 'restart': $('#btnRestart').click(); break;
+        case 'clear': queue = []; break;
+        case 'del': if(i>=0) queue.splice(i,1); break;
+        case 'prio': if(i>=0) prioritize(d.uid); break;
+        case 'up': if(i>0) [queue[i-1],queue[i]] = [queue[i],queue[i-1]]; break;
+        case 'down': if(i>=0 && i<queue.length-1) [queue[i+1],queue[i]] = [queue[i],queue[i+1]]; break;
+        case 'playnow': if(i>=0){ const [s] = queue.splice(i,1); playSong(s); } break;
+      }
+      save(); render(); return;
+    }
+    if(d.t==='search'){
+      try{ const items = await ytSearch(String(d.q||'').slice(0,100), true); conn.send({t:'results', rid:d.rid, items}); }
+      catch(err){ conn.send({t:'results', rid:d.rid, items:[], error: 'Không tìm được lúc này'}); }
+      return;
+    }
+    if(d.t==='add' && d.song && /^[A-Za-z0-9_-]{11}$/.test(d.song.id)){
+      const name = info ? info.name : 'Khách';
+      const prio = !!(d.prio && info && info.admin);
+      const song = {id:d.song.id, dur:+d.song.dur||0, title:String(d.song.title||'').slice(0,200), channel:String(d.song.channel||'').slice(0,100), thumb:String(d.song.thumb||'').slice(0,300)};
+      addSong(song, name, prio);
+      toast('📱 '+name+' đã chọn: '+song.title);
+      const pos = queue.findIndex(s=>s.id===song.id && s.by===name);
+      conn.send({t:'msg', ok:true, text: prio ? '⬆ Đã đưa lên đầu danh sách!' : (pos<0 ? '▶ Bài của bạn đang phát!' : '✅ Đã thêm! Vị trí #'+(pos+1))});
+    }
+  }
+
+  render(); openPeer();
+}
+
+/* ================= GUEST ================= */
+function startGuest(room){
+  $('#guest').classList.remove('hidden');
+  let name = LS.get('guestName', '');
+  let conn = null, peer = null, state = {now:null, queue:[]}, results = [];
+  const WANT_ADMIN = params.get('admin') === '1';
+  let isAdmin = false, clearArmed = 0;
+  async function sendHello(){
+    if(!WANT_ADMIN){ conn.send({t:'hello', name}); return; }
+    let pw = LS.get('adminPw', null);
+    if(!pw) pw = await ask('👑 Đăng nhập quản trị','Nhập mật khẩu quản trị (mặc định 1234)',{type:'password',placeholder:'Mật khẩu'});
+    if(pw === null){ conn.send({t:'hello', name}); return; }
+    conn.send({t:'hello', name, admin:true, pw}); LS.set('adminPw', pw);
+  }
+  function setAdmin(v){
+    isAdmin = v;
+    $('#adminBar').classList.toggle('hidden', !v);
+    $('#gBadge').textContent = (v?'👑 Quản trị · ':'') + 'Phòng ' + room;
+    render();
+  }
+  $('#adminBar').onclick = e=>{
+    const b = e.target.closest('[data-cmd]'); if(!b || !isAdmin) return;
+    if(b.dataset.cmd==='clear' && Date.now()-clearArmed > 3000){ clearArmed = Date.now(); toast('Bấm “Xóa hết” lần nữa để xác nhận'); return; }
+    conn.send({t:'cmd', op:b.dataset.cmd});
+  };
+  $('#gQueue').onclick = e=>{
+    const b = e.target.closest('[data-op]'); if(!b || !isAdmin) return;
+    conn.send({t:'cmd', op:b.dataset.op, uid:b.dataset.uid});
+  };
+  const pending = {};
+
+  async function ensureName(){
+    while(!name){
+      const v = await ask('👋 Chào bạn!', 'Nhập tên để mọi người biết ai chọn bài', {placeholder:'Tên của bạn'});
+      if(v && v.trim()){ name = v.trim().slice(0,30); LS.set('guestName', name); }
+    }
+    $('#gName').textContent = name;
+  }
+  $('#gRename').onclick = async e=>{ e.preventDefault(); const v = await ask('Đổi tên','',{value:name}); if(v&&v.trim()){ name=v.trim().slice(0,30); LS.set('guestName',name); $('#gName').textContent=name; conn&&conn.send({t:'hello',name}); } };
+
+  document.querySelectorAll('[data-gtab]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-gtab]').forEach(x=>x.classList.toggle('act',x===b));
+    ['search','queue'].forEach(t=>$('#gpane-'+t).classList.toggle('hidden',t!==b.dataset.gtab));
+  });
+
+  function render(){
+    $('#gNow').textContent = state.now ? state.now.title + (state.now.by?' — 🙋 '+state.now.by:'') : '—';
+    const nx = state.queue[0];
+    $('#gNext').textContent = nx ? nx.title + (nx.by?' — 🙋 '+nx.by:'') : '— Chưa có —';
+    $('#gqCnt').textContent = state.queue.length;
+    $('#gQueue').innerHTML = state.queue.length
+      ? state.queue.map((s,i)=>songHTML(s, isAdmin ? `
+          <div style="display:flex;gap:4px">${i>0?`<button class="small gold" data-op="prio" data-uid="${s.uid}">⬆</button><button class="small" data-op="up" data-uid="${s.uid}">▲</button>`:''}${i<state.queue.length-1?`<button class="small" data-op="down" data-uid="${s.uid}">▼</button>`:''}</div>
+          <div style="display:flex;gap:4px"><button class="small primary" data-op="playnow" data-uid="${s.uid}">▶</button><button class="small ghost" data-op="del" data-uid="${s.uid}">✕</button></div>` : '',
+          `<div class="num">${i+1}</div>`)).join('')
+      : '<div class="empty">Danh sách chờ trống. Chọn bài ngay!</div>';
+  }
+
+  function setConn(msg, err){
+    $('#gConnecting').classList.remove('hidden'); $('#gMain').classList.add('hidden');
+    $('#gConnMsg').textContent = msg; $('#gRetry').classList.toggle('hidden', !err);
+    document.querySelector('#gConnecting .spin').style.display = err ? 'none' : '';
+    $('#gBadge').className='badge'; $('#gBadge').textContent = err ? 'Mất kết nối' : 'Đang kết nối…';
+  }
+
+  function connect(){
+    if(typeof Peer === 'undefined'){ setConn('Không tải được thư viện kết nối. Kiểm tra mạng.', true); return; }
+    setConn('Đang kết nối tới phòng '+room+'…');
+    if(peer){ try{ peer.destroy(); }catch(e){} }
+    peer = new Peer();
+    peer.on('open', ()=>{
+      conn = peer.connect('karaoke-yt-'+room, {reliable:true});
+      const to = setTimeout(()=>{ if(!conn.open) setConn('Không tìm thấy phòng '+room+'. Kiểm tra máy chủ karaoke đang mở.', true); }, 12000);
+      conn.on('open', ()=>{
+        clearTimeout(to);
+        $('#gConnecting').classList.add('hidden'); $('#gMain').classList.remove('hidden');
+        $('#gBadge').className='badge on'; $('#gBadge').textContent='Phòng '+room;
+        sendHello();
+      });
+      conn.on('data', d=>{
+        if(d.t==='state'){ state = d; render(); }
+        if(d.t==='results' && pending[d.rid]){ pending[d.rid](d); delete pending[d.rid]; }
+        if(d.t==='msg') toast(d.text);
+        if(d.t==='role'){
+          if(d.admin){ setAdmin(true); toast('👑 Đã vào quyền quản trị'); }
+          else { setAdmin(false); LS.set('adminPw', null); toast('❌ Sai mật khẩu quản trị'); sendHello(); }
+        }
+      });
+      conn.on('close', ()=> setConn('Mất kết nối với máy chủ.', true));
+    });
+    peer.on('error', err=>{
+      if(err.type==='peer-unavailable') setConn('Không tìm thấy phòng '+room+'. Kiểm tra máy chủ karaoke đang mở.', true);
+      else setConn('Lỗi kết nối ('+err.type+').', true);
+    });
+  }
+  $('#gRetry').onclick = connect;
+
+  async function search(){
+    const q = $('#gq').value.trim(); if(!q || !conn || !conn.open) return;
+    $('#gResults').innerHTML = '<div class="empty">Đang tìm…</div>';
+    let d;
+    try{ d = {items: await ytSearch(q, true)}; }
+    catch(e){ d = {items:[], error:'Không tìm được lúc này. Bấm ▶ Mở YouTube tìm, chọn bài → Chia sẻ → Sao chép liên kết, rồi quay lại bấm 📋 Dán link.'}; }
+    results = d.items || [];
+    $('#gResults').innerHTML = d.error ? '<div class="empty">'+esc(d.error)+'</div>'
+      : results.length ? results.map((s,i)=>songHTML(s,
+          `<button class="small primary" data-add="${i}">＋ Chọn</button>
+           ${isAdmin?`<button class="small gold" data-addp="${i}">⬆ Ưu tiên</button>`:''}`)).join('')
+      : '<div class="empty">Không tìm thấy bản karaoke nào.</div>';
+  }
+  $('#gBtnSearch').onclick = search;
+  $('#gOpenYt').onclick = ()=> openYouTube($('#gq').value.trim());
+  $('#gPaste').onclick = async ()=>{
+    if(!conn || !conn.open) return;
+    let t = await readClipboard();
+    if(!t) t = await ask('Dán link YouTube','Giữ ngón tay vào ô bên dưới → Dán',{placeholder:'https://youtu.be/...'});
+    const id = t && parseYtId(t); if(!id) return t && toast('Link không hợp lệ');
+    let title = 'Video YouTube';
+    try{ const j = await withTimeout(fetch('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+id).then(r=>r.json()),5000); title = j.title; }catch(e){}
+    conn.send({t:'add', song:{id, title, channel:'', thumb:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}});
+  };
+  $('#gq').onkeydown = e=>{ if(e.key==='Enter') search(); };
+  $('#gResults').onclick = async e=>{
+    const b = e.target.closest('button'); if(!b || !conn || !conn.open) return;
+    if(b.dataset.add!==undefined){ conn.send({t:'add', song:results[b.dataset.add]}); }
+    if(b.dataset.addp!==undefined && isAdmin) conn.send({t:'add', song:results[b.dataset.addp], prio:true});
+  };
+
+  ensureName().then(connect);
+  render();
+}
+</script>
+</body>
+</html>
