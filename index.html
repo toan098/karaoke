@@ -86,9 +86,28 @@ header h1 span{color:var(--accent)}
 @keyframes bigBeat{0%,100%{box-shadow:0 0 30px rgba(255,61,139,.5)}50%{box-shadow:0 0 80px rgba(255,200,61,.9)}}
 @keyframes tick{from{transform:scale(1.8);opacity:.2}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#nextBar .mqTrack,#nextBar.soon .lbl,#nextBar.soon .mqTrack span,#nextBig.show{animation:none}}
-#qrMini{position:absolute;bottom:10px;right:10px;z-index:9;background:#fff;padding:6px;border-radius:8px;display:none;text-align:center;color:#000;font-size:11px;font-weight:700}
-#stage.fs #qrMini.show{display:block}
-#qrMini img{width:90px;height:90px;display:block}
+/* mã QR chọn bài: góc trên bên phải */
+#stage{--qrw:clamp(64px,8.5vw,128px)}
+#qrMini{position:absolute;top:8px;right:8px;z-index:9;display:none;perspective:700px;width:calc(var(--qrw) + 10px);height:calc(var(--qrw) + 10px + 2.5em);font-size:clamp(9px,.95vw,13px)}
+#qrMini .qi{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,1.5,.5,1)}
+#qrMini.txt .qi{transform:rotateY(180deg)}
+#qrMini .qb,#qrMini .qf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;text-align:center;font-weight:900;line-height:1.15;
+  box-shadow:0 0 0 3px var(--t3),0 0 24px color-mix(in srgb,var(--t1) 70%,transparent);animation:qrGlow 2.4s ease-in-out infinite}
+#qrMini .qb{background:#fff;color:#000;padding:5px 5px 4px}
+#qrMini .qb img{width:var(--qrw);height:var(--qrw);display:block;margin-bottom:3px}
+#qrMini .qf{transform:rotateY(180deg);background:radial-gradient(circle at 50% 30%,var(--t1),var(--t2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;overflow:hidden}
+#qrMini .qf .ph{font-size:2.6em;animation:phone 1s ease-in-out infinite}
+#qrMini .qf .w1,#qrMini .qf .w2{font-size:1.6em;letter-spacing:.04em;white-space:nowrap}
+#qrMini .qf .w2{font-size:1.25em;color:var(--t3)}
+#qrMini .qf span>i{display:inline-block;font-style:normal;text-shadow:0 0 10px var(--t3),0 2px 4px rgba(0,0,0,.5)}
+#qrMini.txt .qf span>i{animation:wave 1.1s ease-in-out infinite;animation-delay:calc(var(--d) * 80ms)}
+#qrMini .qf::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);animation:sweep 2s linear infinite}
+@keyframes wave{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-.35em) scale(1.25);color:var(--t3)}}
+@keyframes phone{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.15)}}
+@keyframes sweep{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+#stage.hasQr #qrMini{display:block}
+#stage.hasQr #nextBar,#stage.hasQr #nextBar.soon{padding-right:calc(var(--qrw) + 30px)}
+@keyframes qrGlow{0%,100%{box-shadow:0 0 0 3px var(--t3),0 0 14px color-mix(in srgb,var(--t1) 50%,transparent)}50%{box-shadow:0 0 0 3px var(--t3),0 0 34px var(--t1)}}
 
 .nowCard{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
 .nowCard .info{flex:1;min-width:0}
@@ -199,8 +218,6 @@ label.f{font-size:13px;color:var(--muted)}
 #ticker .tk{flex:1;overflow:hidden}
 #ticker .tkTrack{display:inline-flex;white-space:nowrap;animation:mq var(--tkd,30s) linear infinite}
 #ticker .tkTrack span{padding-right:4em;color:#fff;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-#stage.hasTicker #qrMini{bottom:calc(clamp(26px,3.4vw,46px) + 10px)}
-#stage.hasTicker .sc-qr{bottom:calc(clamp(26px,3.4vw,46px) + 12px)}
 #flash{position:absolute;left:50%;top:50%;z-index:9;width:min(88%,980px);transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0;pointer-events:none;text-align:center;
   padding:clamp(14px,3vw,40px);border-radius:26px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--t1) 55%,#12051f),#12051f 70%);
   border:3px solid var(--t3);box-shadow:0 0 60px color-mix(in srgb,var(--t1) 70%,transparent);transition:opacity .5s,transform .7s cubic-bezier(.2,1.5,.4,1)}
@@ -258,13 +275,12 @@ textarea:focus{border-color:var(--accent)}
             <div class="sc-h" id="scHost"></div>
             <div class="sc-w" id="scWish"></div>
           </div>
-          <div class="sc-qr" id="scQr"><img id="scQrImg" alt=""><div>QUÉT MÃ<br>CHỌN BÀI</div></div>
         </div>
         <canvas id="fx"></canvas>
         <div id="ticker" class="hidden"><div class="tag" id="tkTag">🎉</div><div class="tk"><div class="tkTrack" id="tkTrack"></div></div></div>
         <div id="flash"><div class="fk">💌 LỜI CHÚC</div><div class="ft" id="flashText"></div></div>
         <div id="nextBig"><div class="k">🎤 CHUẨN BỊ LÊN SÂN KHẤU</div><div class="n" id="nbTitle"></div><div class="w" id="nbWho"></div><div class="c" id="nbCd"></div></div>
-        <div id="qrMini"><img id="qrMiniImg" alt=""><div>QUÉT CHỌN BÀI</div></div>
+        <div id="qrMini"><div class="qi"><div class="qb"><img id="qrMiniImg" alt=""><div>📱 QUÉT<br>CHỌN BÀI</div></div><div class="qf"><div class="ph">📱</div><span class="w1"><i style="--d:0">Q</i><i style="--d:1">U</i><i style="--d:2">É</i><i style="--d:3">T</i></span><span class="w2"><i style="--d:4">C</i><i style="--d:5">H</i><i style="--d:6">Ọ</i><i style="--d:7">N</i><i style="--d:8">&nbsp;</i><i style="--d:9">B</i><i style="--d:10">À</i><i style="--d:11">I</i></span></div></div></div>
       </div>
 
       <div class="nowCard">
@@ -339,7 +355,7 @@ textarea:focus{border-color:var(--accent)}
             <button class="small" id="btnCopy">📋 Sao chép link</button>
             <button class="small ghost" id="btnNewRoom">🔄 Đổi mã phòng</button>
           </div>
-          <label class="toggle"><input type="checkbox" id="showQrFs" checked> Hiện QR nhỏ khi xem toàn màn hình</label>
+          <label class="toggle"><input type="checkbox" id="showQrFs" checked> Hiện mã QR chọn bài ở góc trên bên phải màn hình</label>
           <div id="fileWarn" class="warnBox hidden">
             ⚠️ Bạn đang mở file trực tiếp từ máy (file://). Điện thoại khách <b>không mở được</b> địa chỉ này.
             Hãy đóng trang này và bấm đúp file <b>CHAY KARAOKE.bat</b> (cùng thư mục). Mã QR sẽ tự đúng, khách chỉ cần dùng chung wifi.
@@ -784,7 +800,6 @@ function startHost(){
     const show = manualScene || (!now && ev.idleScene);
     if(show && !sceneWasShown){ $('#scene').classList.remove('on'); void $('#scene').offsetWidth; }
     $('#scene').classList.toggle('on', show); sceneWasShown = show;
-    $('#scQr').classList.toggle('hidden', location.protocol==='file:');
     try{
       if(manualScene && ytReady && now && ytPlayer.getPlayerState()===1){ ytPlayer.pauseVideo(); pausedByScene = true; }
       if(!manualScene && pausedByScene){ pausedByScene = false; if(ytReady && now) ytPlayer.playVideo(); }
@@ -1069,15 +1084,18 @@ function startHost(){
     const url = guestUrl();
     $('#roomCode').textContent = room; $('#guestLink').textContent = url;
     const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(url);
-    $('#qrImg').src = qr; $('#qrMiniImg').src = qr; $('#scQrImg').src = qr;
+    $('#qrImg').src = qr; $('#qrMiniImg').src = qr;
     $('#adminLink').textContent = url + '&admin=1';
     $('#qrAdmin').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(url + '&admin=1');
     $('#fileWarn').classList.toggle('hidden', !(location.protocol==='file:' && !LS.get('baseUrl','')));
   }
   $('#btnCopy').onclick = ()=>{ navigator.clipboard?.writeText(guestUrl()).then(()=>toast('Đã sao chép link')).catch(()=>toast(guestUrl())); };
   $('#btnNewRoom').onclick = ()=>{ room = genRoom(); LS.set('room',room); conns.forEach(c=>c.conn.close()); conns.clear(); renderGuests(); openPeer(); };
-  const showQr = LS.get('showQrFs', true); $('#showQrFs').checked = showQr; $('#qrMini').classList.toggle('show', showQr);
-  $('#showQrFs').onchange = e=>{ LS.set('showQrFs', e.target.checked); $('#qrMini').classList.toggle('show', e.target.checked); };
+  // góc QR: hiệu ứng chữ "QUÉT CHỌN BÀI" ~4 giây rồi lật ra mã QR ~10 giây, lặp lại
+  (function cycle(){ const q = $('#qrMini'); q.classList.add('txt'); setTimeout(()=>{ q.classList.remove('txt'); setTimeout(cycle, 10000); }, 4000); })();
+  const applyQrShow = v => $('#stage').classList.toggle('hasQr', v && location.protocol!=='file:');
+  const showQr = LS.get('showQrFs', true); $('#showQrFs').checked = showQr; applyQrShow(showQr);
+  $('#showQrFs').onchange = e=>{ LS.set('showQrFs', e.target.checked); applyQrShow(e.target.checked); };
 
   function renderGuests(){
     $('#gCount').textContent = conns.size;
