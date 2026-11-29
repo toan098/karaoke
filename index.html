@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ff3d8b'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%F0%9F%8E%A4%3C/text%3E%3C/svg%3E">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Karaoke YouTube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
@@ -49,9 +51,9 @@ header h1 span{color:var(--accent)}
 #idle h2{font-size:24px}
 #idle p{color:var(--muted)}
 /* ---- dải BÀI TIẾP THEO (trên cùng, chữ chạy) ---- */
-#nextBar{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px 16px 26px;
+#nextBar{position:absolute;left:0;right:0;top:0;z-index:8;display:flex;align-items:center;gap:14px;padding:10px 16px 26px;
   background:linear-gradient(rgba(0,0,0,.88) 55%,transparent);pointer-events:none;font-size:clamp(18px,2.6vw,36px);transition:padding .4s,font-size .4s}
-#nextBar .lbl{flex-shrink:0;background:linear-gradient(135deg,var(--accent),#ff7a3d);color:#fff;padding:.18em .6em;border-radius:.35em;
+#nextBar .lbl{flex-shrink:0;background:linear-gradient(135deg,var(--t1),var(--t2));color:#fff;padding:.18em .6em;border-radius:.35em;
   font-weight:900;letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 14px rgba(255,61,139,.55);font-size:.8em}
 #nextBar .lbl .cd{display:none;margin-left:.4em;background:#000a;border-radius:.3em;padding:0 .35em;font-variant-numeric:tabular-nums}
 #nextBar .mq{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
@@ -61,17 +63,17 @@ header h1 span{color:var(--accent)}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 /* sắp hết bài: dải phóng to + phát sáng nhấp nháy */
 #nextBar.soon{font-size:clamp(24px,4vw,58px);padding:14px 18px 34px;background:linear-gradient(rgba(40,0,30,.92) 60%,transparent)}
-#nextBar.soon .lbl{animation:lblPulse 1s ease-in-out infinite;background:linear-gradient(135deg,#ffc83d,#ff3d8b,#7b3dff);background-size:200% 200%}
+#nextBar.soon .lbl{animation:lblPulse 1s ease-in-out infinite;background:linear-gradient(135deg,var(--t3),var(--t1),var(--t2));background-size:200% 200%}
 #nextBar.soon .lbl .cd{display:inline-block}
 #nextBar.soon .mqTrack span{color:var(--accent2);animation:glow 1s ease-in-out infinite}
-#nextBar.soon::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#ffc83d,#ff3d8b,#7b3dff,#ffc83d);background-size:300% 100%;animation:shimmer 1.6s linear infinite}
+#nextBar.soon::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--t3),var(--t1),var(--t2),var(--t3));background-size:300% 100%;animation:shimmer 1.6s linear infinite}
 @keyframes lblPulse{0%,100%{transform:scale(1);box-shadow:0 0 10px #ff3d8b;background-position:0 50%}50%{transform:scale(1.1);box-shadow:0 0 34px #ffc83d,0 0 60px #ff3d8b;background-position:100% 50%}}
 @keyframes glow{0%,100%{text-shadow:0 0 6px #000,0 0 0 transparent;opacity:1}50%{text-shadow:0 0 10px #ffc83d,0 0 28px #ff3d8b,0 0 48px #ff3d8b;opacity:.75}}
 @keyframes shimmer{from{background-position:0 0}to{background-position:300% 0}}
 /* 10 giây cuối: thẻ lớn giữa màn hình */
-#nextBig{position:absolute;left:50%;top:56%;z-index:6;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;
+#nextBig{position:absolute;left:50%;top:56%;z-index:8;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;
   width:min(72%,780px);padding:clamp(10px,2vw,26px);border-radius:22px;border:4px solid transparent;
-  background:linear-gradient(rgba(18,6,34,.9),rgba(18,6,34,.9)) padding-box,linear-gradient(90deg,#ffc83d,#ff3d8b,#7b3dff,#ffc83d) border-box;
+  background:linear-gradient(rgba(18,6,34,.9),rgba(18,6,34,.9)) padding-box,linear-gradient(90deg,var(--t3),var(--t1),var(--t2),var(--t3)) border-box;
   background-size:100% 100%,300% 100%;animation:none;transition:opacity .4s,transform .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes borderRun{from{background-position:0 0,0 0}to{background-position:0 0,300% 0}}
 #nextBig.show{opacity:1;transform:translate(-50%,-50%) scale(1);animation:bigBeat 1s ease-in-out infinite .5s,borderRun 1.6s linear infinite}
@@ -84,7 +86,7 @@ header h1 span{color:var(--accent)}
 @keyframes bigBeat{0%,100%{box-shadow:0 0 30px rgba(255,61,139,.5)}50%{box-shadow:0 0 80px rgba(255,200,61,.9)}}
 @keyframes tick{from{transform:scale(1.8);opacity:.2}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#nextBar .mqTrack,#nextBar.soon .lbl,#nextBar.soon .mqTrack span,#nextBig.show{animation:none}}
-#qrMini{position:absolute;bottom:10px;right:10px;z-index:4;background:#fff;padding:6px;border-radius:8px;display:none;text-align:center;color:#000;font-size:11px;font-weight:700}
+#qrMini{position:absolute;bottom:10px;right:10px;z-index:9;background:#fff;padding:6px;border-radius:8px;display:none;text-align:center;color:#000;font-size:11px;font-weight:700}
 #stage.fs #qrMini.show{display:block}
 #qrMini img{width:90px;height:90px;display:block}
 
@@ -151,6 +153,71 @@ label.f{font-size:13px;color:var(--muted)}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ---------- RESPONSIVE ---------- */
+/* ================= SỰ KIỆN: chủ đề màu, màn chào mừng, chữ chạy, lời chúc, hiệu ứng ================= */
+#stage{--t1:#ff3d8b;--t2:#7b3dff;--t3:#ffc83d}
+#stage[data-th=gold]{--t1:#e0a100;--t2:#7a4b00;--t3:#fff0b3}
+#stage[data-th=tet]{--t1:#e53935;--t2:#9a0f0f;--t3:#ffd54f}
+#stage[data-th=ocean]{--t1:#00b4ff;--t2:#2a3cff;--t3:#7cffcb}
+#stage[data-th=spring]{--t1:#ff6fa8;--t2:#0f9b7a;--t3:#d4ff7a}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#scene{position:absolute;inset:0;z-index:5;overflow:hidden;background:#06020d;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+#scene.on{opacity:1;visibility:visible}
+#scene .aur{position:absolute;width:70%;height:90%;border-radius:50%;filter:blur(70px);opacity:.55;mix-blend-mode:screen}
+#scene .a1{background:var(--t1);left:-15%;top:-25%;animation:drift1 16s ease-in-out infinite alternate}
+#scene .a2{background:var(--t2);right:-20%;top:10%;animation:drift2 19s ease-in-out infinite alternate}
+#scene .a3{background:var(--t3);left:20%;bottom:-45%;opacity:.35;animation:drift1 22s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(18%,12%) scale(1.25)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-22%,-8%) scale(.9)}}
+#scene .rays{position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.12;
+  background:repeating-conic-gradient(from 0deg,#fff 0 4deg,transparent 4deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 10%,transparent 60%);mask-image:radial-gradient(circle,#000 10%,transparent 60%);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sc-in{position:relative;text-align:center;padding:4%;max-width:92%;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vw,14px)}
+.sc-in>*{opacity:0;transform:translateY(24px)}
+#scene.on .sc-in>*{animation:rise .9s cubic-bezier(.2,.9,.3,1.2) forwards}
+#scene.on .sc-in>*:nth-child(2){animation-delay:.25s}#scene.on .sc-in>*:nth-child(3){animation-delay:.5s}
+#scene.on .sc-in>*:nth-child(4){animation-delay:.75s}#scene.on .sc-in>*:nth-child(5){animation-delay:1s}#scene.on .sc-in>*:nth-child(6){animation-delay:1.25s}
+@keyframes rise{to{opacity:1;transform:none}}
+#scLogo{max-height:clamp(40px,11vw,130px);max-width:40%;object-fit:contain;filter:drop-shadow(0 4px 18px rgba(0,0,0,.6))}
+.sc-k{display:flex;align-items:center;gap:.8em;font-size:clamp(11px,1.6vw,22px);letter-spacing:.35em;color:var(--t3);font-weight:700}
+.sc-k::before,.sc-k::after{content:"";width:clamp(24px,6vw,90px);height:2px;background:linear-gradient(90deg,transparent,var(--t3))}
+.sc-k::after{transform:scaleX(-1)}
+.sc-t{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:clamp(28px,6.4vw,96px);line-height:1.05;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--t3),#fff,var(--t1),#fff,var(--t3));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px color-mix(in srgb,var(--t1) 60%,transparent));animation:shine 7s linear infinite}
+#scene.on .sc-t{animation:rise .9s cubic-bezier(.2,.9,.3,1.2) .5s forwards,shine 7s linear infinite}
+@keyframes shine{from{background-position:0 0}to{background-position:300% 0}}
+.sc-c{font-size:clamp(16px,2.8vw,40px);font-weight:800;color:#fff;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 2px 12px #000}
+.sc-h{font-size:clamp(13px,1.8vw,26px);color:#e8dcff}
+.sc-w{font-family:"Dancing Script",cursive;font-size:clamp(22px,4vw,60px);font-weight:700;color:var(--t3);min-height:1.3em;text-shadow:0 0 18px color-mix(in srgb,var(--t1) 70%,transparent)}
+.sc-w span{display:inline-block;animation:wishIn 1s ease both}
+@keyframes wishIn{from{opacity:0;filter:blur(10px);transform:scale(.85)}to{opacity:1;filter:none;transform:none}}
+.sc-qr{position:absolute;right:2.5%;bottom:4%;background:#fff;color:#000;border-radius:12px;padding:8px;text-align:center;font-size:clamp(9px,1vw,13px);font-weight:800;line-height:1.2;box-shadow:0 0 30px color-mix(in srgb,var(--t1) 60%,transparent)}
+.sc-qr img{width:clamp(60px,9vw,130px);display:block;margin-bottom:4px}
+#ticker{position:absolute;left:0;right:0;bottom:0;z-index:7;height:clamp(26px,3.4vw,46px);display:flex;align-items:center;overflow:hidden;pointer-events:none;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--t2) 88%,transparent),color-mix(in srgb,var(--t1) 88%,transparent));border-top:2px solid var(--t3);font-size:clamp(13px,1.8vw,24px)}
+#ticker .tag{flex-shrink:0;height:100%;display:flex;align-items:center;padding:0 .8em;background:var(--t3);color:#1a0a00;font-weight:900;letter-spacing:.05em;z-index:1;box-shadow:6px 0 14px rgba(0,0,0,.35)}
+#ticker .tk{flex:1;overflow:hidden}
+#ticker .tkTrack{display:inline-flex;white-space:nowrap;animation:mq var(--tkd,30s) linear infinite}
+#ticker .tkTrack span{padding-right:4em;color:#fff;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#stage.hasTicker #qrMini{bottom:calc(clamp(26px,3.4vw,46px) + 10px)}
+#stage.hasTicker .sc-qr{bottom:calc(clamp(26px,3.4vw,46px) + 12px)}
+#flash{position:absolute;left:50%;top:50%;z-index:9;width:min(88%,980px);transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0;pointer-events:none;text-align:center;
+  padding:clamp(14px,3vw,40px);border-radius:26px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--t1) 55%,#12051f),#12051f 70%);
+  border:3px solid var(--t3);box-shadow:0 0 60px color-mix(in srgb,var(--t1) 70%,transparent);transition:opacity .5s,transform .7s cubic-bezier(.2,1.5,.4,1)}
+#flash.show{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+#flash .fk{font-size:clamp(12px,1.6vw,22px);letter-spacing:.35em;color:var(--t3);font-weight:800}
+#flash .ft{font-family:"Dancing Script",cursive;font-weight:700;font-size:clamp(28px,5.6vw,84px);line-height:1.15;color:#fff;text-shadow:0 0 22px var(--t1),0 0 4px #000}
+/* form sự kiện */
+.evForm{display:flex;flex-direction:column;gap:10px}
+textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e0718;color:inherit;font:inherit;resize:vertical;outline:none}
+textarea:focus{border-color:var(--accent)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.chips button{padding:9px 6px;font-size:13px;line-height:1.2;border:2px solid transparent;background:var(--panel2)}
+.chips button .i{display:block;font-size:20px;margin-bottom:2px}
+.chips button.on{border-color:var(--accent2);background:color-mix(in srgb,var(--accent) 30%,var(--panel2));font-weight:700}
+.chips .sw{display:block;height:16px;border-radius:5px;margin-bottom:4px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
 @media (max-width:900px){
   .main{grid-template-columns:1fr;overflow:auto}
   .right{min-height:70vh}
@@ -181,6 +248,21 @@ label.f{font-size:13px;color:var(--muted)}
           <span class="lbl" id="nextLbl">⏭ TIẾP THEO<span class="cd" id="nextCd"></span></span>
           <div class="mq"><div class="mqTrack" id="mqTrack"></div></div>
         </div>
+        <div id="scene">
+          <div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div><div class="rays"></div>
+          <div class="sc-in">
+            <img id="scLogo" class="hidden" alt="">
+            <div class="sc-k">KÍNH CHÀO QUÝ KHÁCH</div>
+            <div class="sc-t" id="scTitle">ĐÊM NHẠC KARAOKE</div>
+            <div class="sc-c" id="scCompany"></div>
+            <div class="sc-h" id="scHost"></div>
+            <div class="sc-w" id="scWish"></div>
+          </div>
+          <div class="sc-qr" id="scQr"><img id="scQrImg" alt=""><div>QUÉT MÃ<br>CHỌN BÀI</div></div>
+        </div>
+        <canvas id="fx"></canvas>
+        <div id="ticker" class="hidden"><div class="tag" id="tkTag">🎉</div><div class="tk"><div class="tkTrack" id="tkTrack"></div></div></div>
+        <div id="flash"><div class="fk">💌 LỜI CHÚC</div><div class="ft" id="flashText"></div></div>
         <div id="nextBig"><div class="k">🎤 CHUẨN BỊ LÊN SÂN KHẤU</div><div class="n" id="nbTitle"></div><div class="w" id="nbWho"></div><div class="c" id="nbCd"></div></div>
         <div id="qrMini"><img id="qrMiniImg" alt=""><div>QUÉT CHỌN BÀI</div></div>
       </div>
@@ -211,6 +293,7 @@ label.f{font-size:13px;color:var(--muted)}
         <button data-tab="search" class="act">🔍 Tìm bài</button>
         <button data-tab="queue">📋 Chờ <span class="cnt" id="qCnt">0</span></button>
         <button data-tab="guest">📱 Khách</button>
+        <button data-tab="event">🎉</button>
         <button data-tab="settings">⚙️</button>
       </div>
 
@@ -269,6 +352,13 @@ label.f{font-size:13px;color:var(--muted)}
       </div>
 
       <!-- settings -->
+      <div class="pane hidden" id="pane-event">
+        <div id="evFormHost"></div>
+        <fieldset><legend>🖼 Logo công ty (hiện trên màn chào mừng)</legend>
+          <input type="file" id="logoIn" accept="image/*">
+          <button class="ghost small" id="logoDel">Xóa logo</button>
+        </fieldset>
+      </div>
       <div class="pane hidden" id="pane-settings">
         <fieldset>
           <legend>Tài khoản YouTube</legend>
@@ -331,6 +421,7 @@ label.f{font-size:13px;color:var(--muted)}
     <div class="tabs" style="margin-top:10px">
       <button data-gtab="search" class="act">🔍 Tìm bài</button>
       <button data-gtab="queue">📋 Danh sách <span class="cnt" id="gqCnt">0</span></button>
+      <button data-gtab="event" id="gEvTab" class="hidden">🎉 Sự kiện</button>
     </div>
     <div class="pane" id="gpane-search">
       <div class="searchRow">
@@ -345,6 +436,7 @@ label.f{font-size:13px;color:var(--muted)}
       <div id="gResults"><div class="empty">Tìm bài hát bạn muốn hát nhé!</div></div>
     </div>
     <div class="pane hidden" id="gpane-queue"><div id="gQueue"></div></div>
+    <div class="pane hidden" id="gpane-event"><div id="evFormAdmin"></div></div>
   </div>
 </div>
 
@@ -457,6 +549,183 @@ function parseYtId(url){
   return null;
 }
 
+/* ================= SỰ KIỆN ================= */
+const EV_DEFAULT = { name:'', company:'', host:'', wishes:'Chúc mọi người một buổi tiệc thật vui vẻ!\nHát hết mình – Vui hết cỡ!', effect:'none', intensity:'mid', theme:'neon', ticker:true, idleScene:true };
+const EFFECTS = [
+  ['none','⛔','Tắt'],['fireworks','🎆','Pháo hoa'],['confetti','🎊','Kim tuyến'],['balloons','🎈','Bong bóng'],
+  ['petals','🌸','Hoa đào'],['mai','🌼','Hoa mai'],['snow','❄️','Tuyết rơi'],['hearts','💖','Trái tim'],
+  ['stars','✨','Sao lấp lánh'],['notes','🎵','Nốt nhạc'],['bokeh','🔮','Đèn mờ ảo'],['lights','🔦','Đèn sân khấu'],['party','🥳','Tiệc tùng (mix)']
+];
+const THEMES = [['neon','Neon tím',['#ff3d8b','#7b3dff']],['gold','Vàng sang trọng',['#e0a100','#7a4b00']],['tet','Đỏ Tết',['#e53935','#ffd54f']],['ocean','Xanh biển',['#00b4ff','#2a3cff']],['spring','Mùa xuân',['#ff6fa8','#0f9b7a']]];
+const INTENS = [['low','Nhẹ'],['mid','Vừa'],['high','Mạnh']];
+function cleanEv(src){
+  const p = {};
+  for(const k of Object.keys(EV_DEFAULT)){
+    if(!(k in src)) continue;
+    const v = src[k];
+    if(typeof EV_DEFAULT[k] === 'boolean') p[k] = !!v;
+    else if(k==='effect'){ if(EFFECTS.some(e=>e[0]===v)) p[k]=v; }
+    else if(k==='theme'){ if(THEMES.some(e=>e[0]===v)) p[k]=v; }
+    else if(k==='intensity'){ if(INTENS.some(e=>e[0]===v)) p[k]=v; }
+    else p[k] = String(v??'').slice(0, k==='wishes'?1500:150);
+  }
+  return p;
+}
+const EVFORM_HTML = `
+ <fieldset><legend>📝 Thông tin sự kiện</legend>
+  <label class="f">Tên sự kiện</label><input data-k="name" placeholder="VD: Tiệc Tất Niên 2026">
+  <label class="f">Tên công ty / đơn vị</label><input data-k="company" placeholder="VD: Công ty TNHH ABC">
+  <label class="f">Chủ tiệc / bên tổ chức</label><input data-k="host" placeholder="VD: Ban Giám Đốc / Gia đình anh Toản">
+  <label class="f">Lời chúc (mỗi dòng một câu, tự đổi lần lượt)</label><textarea data-k="wishes" rows="3"></textarea>
+ </fieldset>
+ <fieldset><legend>✨ Hiệu ứng trên màn hình</legend>
+  <div class="chips" data-group="effect">${EFFECTS.map(e=>`<button data-v="${e[0]}"><span class="i">${e[1]}</span>${e[2]}</button>`).join('')}</div>
+  <label class="f">Mật độ hiệu ứng</label>
+  <div class="chips" data-group="intensity" style="grid-template-columns:repeat(3,1fr)">${INTENS.map(e=>`<button data-v="${e[0]}">${e[1]}</button>`).join('')}</div>
+ </fieldset>
+ <fieldset><legend>🎨 Màu chủ đề</legend>
+  <div class="chips" data-group="theme">${THEMES.map(t=>`<button data-v="${t[0]}"><span class="sw" style="background:linear-gradient(90deg,${t[2][0]},${t[2][1]})"></span>${t[1]}</button>`).join('')}</div>
+ </fieldset>
+ <fieldset><legend>📺 Hiển thị</legend>
+  <label class="toggle"><input type="checkbox" data-k="ticker"> Dòng chữ chạy: tên công ty + lời chúc (dưới video)</label>
+  <label class="toggle"><input type="checkbox" data-k="idleScene"> Màn chào mừng khi chưa có bài hát</label>
+ </fieldset>
+ <fieldset><legend>⚡ Điều khiển nhanh</legend>
+  <div class="qa"><button class="gold" data-act="scene">🎬 Bật/Tắt màn chào mừng</button><button class="primary" data-act="burst">🎆 Bắn pháo hoa</button></div>
+  <label class="f">Gửi lời chúc lên màn hình (hiện to giữa màn hình ~10 giây)</label>
+  <div class="searchRow"><input data-flash placeholder="VD: Chúc mừng sinh nhật chị Lan!"><button class="primary" data-act="flash">Gửi</button></div>
+ </fieldset>`;
+function bindEvForm(root, onChange, onAct){
+  root.classList.add('evForm'); root.innerHTML = EVFORM_HTML;
+  const timers = {};
+  root.addEventListener('input', e=>{
+    const k = e.target.dataset.k; if(!k) return;
+    if(e.target.type === 'checkbox'){ onChange({[k]: e.target.checked}); return; }
+    clearTimeout(timers[k]); const v = e.target.value;
+    timers[k] = setTimeout(()=>onChange({[k]: v}), 500);
+  });
+  root.addEventListener('click', e=>{
+    const c = e.target.closest('[data-v]');
+    if(c){ onChange({[c.parentElement.dataset.group]: c.dataset.v}); return; }
+    const a = e.target.closest('[data-act]'); if(!a) return;
+    if(a.dataset.act === 'flash'){
+      const i = root.querySelector('[data-flash]'); const t = i.value.trim();
+      if(!t) return toast('Nhập lời chúc trước đã'); onAct('flash', t); i.value = ''; toast('🎉 Đã gửi lời chúc lên màn hình');
+    } else onAct(a.dataset.act);
+  });
+  root.querySelector('[data-flash]').addEventListener('keydown', e=>{ if(e.key==='Enter') root.querySelector('[data-act="flash"]').click(); });
+  return function fill(ev){
+    root.querySelectorAll('[data-k]').forEach(el=>{
+      if(el === document.activeElement) return;
+      const v = ev[el.dataset.k];
+      if(el.type === 'checkbox') el.checked = !!v; else if(el.value !== (v??'')) el.value = v??'';
+    });
+    root.querySelectorAll('[data-group]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on', ev[g.dataset.group]===b.dataset.v)));
+  };
+}
+
+/* ---------- bộ hiệu ứng hạt (canvas) ---------- */
+function createFX(cv){
+  const ctx = cv.getContext('2d');
+  let W=1, H=1, P=[], mode='none', mult=1, acc={}, last=performance.now(), t0=last;
+  function size(){ const r = cv.getBoundingClientRect(); const d = Math.min(1.5, window.devicePixelRatio||1); W=Math.max(1,r.width); H=Math.max(1,r.height); cv.width=W*d; cv.height=H*d; ctx.setTransform(d,0,0,d,0,0); }
+  new ResizeObserver(size).observe(cv); size();
+  const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const COL=['#ff3d8b','#ffc83d','#3ddc97','#3db8ff','#b03dff','#ff7a3d','#ffffff'];
+  const S = H=>H/600; // tỉ lệ theo kích thước màn
+  const spawn = {
+    snow:   ()=>({k:'snow', x:R(0,W), y:-10, vx:R(-10,10), vy:R(25,60), r:R(1.5,4.5)*S(H)+1, ph:R(0,6)}),
+    petals: ()=>({k:'petal', x:R(0,W), y:-12, vx:R(-15,25), vy:R(35,70), r:R(5,9)*S(H)+2, rot:R(0,6), vr:R(-2,2), ph:R(0,6), c:pick(['#ffc0d9','#ff9ec4','#ffd6e7','#ffb3cf'])}),
+    mai:    ()=>({k:'mai', x:R(0,W), y:-12, vx:R(-15,25), vy:R(35,65), r:R(5,9)*S(H)+2, rot:R(0,6), vr:R(-1.5,1.5), ph:R(0,6)}),
+    confetti:()=>({k:'conf', x:R(0,W), y:-12, vx:R(-30,30), vy:R(60,130), r:R(4,8)*S(H)+2, rot:R(0,6), vr:R(-6,6), ph:R(0,6), c:pick(COL)}),
+    balloons:()=>({k:'ball', x:R(0,W), y:H+60, vx:R(-8,8), vy:-R(45,90), r:R(14,26)*S(H)+6, ph:R(0,6), c:pick(COL.slice(0,6))}),
+    hearts: ()=>({k:'heart', x:R(0,W), y:H+20, vx:R(-10,10), vy:-R(40,90), r:R(7,15)*S(H)+3, ph:R(0,6), life:0, max:R(5,9), c:pick(['#ff3d6e','#ff6fa8','#ff9ec4','#ff1f5a'])}),
+    stars:  ()=>({k:'star', x:R(0,W), y:R(0,H), r:R(3,9)*S(H)+2, life:0, max:R(1,2.2), c:pick(['#fff','#ffe9a8','#bfe3ff'])}),
+    notes:  ()=>({k:'note', x:R(0,W), y:H+20, vx:R(-10,10), vy:-R(40,80), r:R(16,30)*S(H)+8, ph:R(0,6), life:0, max:R(5,9), ch:pick(['♪','♫','♬','♩']), c:pick(COL)}),
+    bokeh:  ()=>({k:'bokeh', x:R(0,W), y:R(0,H), vx:R(-12,12), vy:R(-12,12), r:R(25,70)*S(H)+10, life:0, max:R(6,11), c:pick(COL.slice(0,6))}),
+    fireworks:()=>rocket(),
+  };
+  const RATE = {snow:40, petals:16, mai:14, confetti:45, balloons:2.2, hearts:5, stars:18, notes:4, bokeh:2.5, fireworks:1.1};
+  const MIX = {party:['confetti','balloons','stars','fireworks'], lights:[]};
+  function rocket(x){ const tx = x ?? R(W*.15,W*.85), ty = R(H*.12,H*.45); return {k:'rocket', x:tx, y:H+5, vy:-Math.sqrt(2*260*(H-ty)), c:pick(COL.slice(0,6))}; }
+  function explode(p){
+    const n = 50 + Math.floor(Math.random()*40), sp = R(120,230)*Math.max(.6,S(H)), c2 = Math.random()<.4 ? pick(COL) : p.c;
+    for(let i=0;i<n;i++){ const a = Math.PI*2*i/n + R(-.05,.05), v = sp*R(.55,1);
+      P.push({k:'spark', x:p.x, y:p.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0, max:R(1.1,1.9), c: i%2?p.c:c2, r:R(1.4,2.6)}); }
+    P.push({k:'flashc', x:p.x, y:p.y, life:0, max:.35, r:sp*.5, c:p.c});
+  }
+  function heart(x,y,r){ ctx.beginPath(); ctx.moveTo(x,y+r*.35); ctx.bezierCurveTo(x,y-r*.3,x-r,y-r*.3,x-r,y+r*.2); ctx.bezierCurveTo(x-r,y+r*.75,x,y+r,x,y+r*1.25); ctx.bezierCurveTo(x,y+r,x+r,y+r*.75,x+r,y+r*.2); ctx.bezierCurveTo(x+r,y-r*.3,x,y-r*.3,x,y+r*.35); ctx.fill(); }
+  function drawLights(t){
+    const n = 4; ctx.save(); ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<n;i++){
+      const ox = W*(i+.5)/n, ang = Math.sin(t*.0006*(i%2?1:-1.2)+i*1.7)*.5, len = H*1.25, w = W*.11;
+      const g = ctx.createLinearGradient(ox,0,ox,len); const c = ['#ff3d8b','#3db8ff','#ffc83d','#b03dff'][i];
+      g.addColorStop(0,c+'aa'); g.addColorStop(1,c+'00');
+      ctx.save(); ctx.translate(ox,-10); ctx.rotate(ang); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.lineTo(w,len); ctx.lineTo(-w,len); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    ctx.restore();
+  }
+  function step(now){
+    const dt = Math.min(.05, (now-last)/1000); last = now;
+    ctx.clearRect(0,0,W,H);
+    const kinds = MIX[mode] ? MIX[mode] : (mode!=='none' ? [mode] : []);
+    if(mode==='lights' || mode==='party') drawLights(now);
+    for(const k of kinds){ if(!RATE[k]) continue; acc[k] = (acc[k]||0) + RATE[k]*mult*(mode==='party'?.5:1)*dt*Math.max(.5,W/900);
+      while(acc[k] >= 1 && P.length < 700){ acc[k]--; P.push(spawn[k]()); } }
+    const keep = [];
+    for(const p of P){
+      let alive = true; const tt = now/1000;
+      switch(p.k){
+        case 'snow': p.x += (p.vx+Math.sin(tt*1.5+p.ph)*15)*dt; p.y += p.vy*dt; ctx.globalAlpha=.85; ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); alive = p.y < H+10; break;
+        case 'petal': case 'mai': p.x += (p.vx+Math.sin(tt*2+p.ph)*30)*dt; p.y += p.vy*dt; p.rot += p.vr*dt;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=.95;
+          if(p.k==='petal'){ ctx.scale(1, Math.abs(Math.cos(tt*2+p.ph))*.6+.4); ctx.fillStyle=p.c; ctx.beginPath(); ctx.ellipse(0,0,p.r,p.r*.6,0,0,7); ctx.fill(); }
+          else { ctx.fillStyle='#ffd21f'; for(let i=0;i<5;i++){ ctx.beginPath(); ctx.ellipse(Math.cos(i*1.2566)*p.r*.6, Math.sin(i*1.2566)*p.r*.6, p.r*.55, p.r*.38, i*1.2566, 0, 7); ctx.fill(); } ctx.fillStyle='#e07b00'; ctx.beginPath(); ctx.arc(0,0,p.r*.28,0,7); ctx.fill(); }
+          ctx.restore(); alive = p.y < H+20; break;
+        case 'conf': p.x += (p.vx+Math.sin(tt*3+p.ph)*20)*dt; p.y += p.vy*dt; p.vy += (p.burst? 160:0)*dt; p.rot += p.vr*dt;
+          if(p.burst){ p.vx *= (1-1.2*dt); }
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.scale(1, Math.cos(tt*6+p.ph)); ctx.globalAlpha=1; ctx.fillStyle=p.c; ctx.fillRect(-p.r*.5,-p.r,p.r,p.r*2); ctx.restore(); alive = p.y < H+20 && p.x>-40 && p.x<W+40; break;
+        case 'ball': p.x += (p.vx+Math.sin(tt+p.ph)*12)*dt; p.y += p.vy*dt;
+          ctx.globalAlpha=.92; ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p.x,p.y+p.r*1.2); ctx.quadraticCurveTo(p.x+Math.sin(tt*2+p.ph)*8,p.y+p.r*2.2,p.x,p.y+p.r*3.2); ctx.stroke();
+          { const g = ctx.createRadialGradient(p.x-p.r*.35,p.y-p.r*.4,p.r*.1,p.x,p.y,p.r*1.2); g.addColorStop(0,'#ffffffcc'); g.addColorStop(.25,p.c); g.addColorStop(1,p.c); ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(p.x,p.y,p.r*.85,p.r*1.05,0,0,7); ctx.fill();
+            ctx.fillStyle=p.c; ctx.beginPath(); ctx.moveTo(p.x-4,p.y+p.r*1.12); ctx.lineTo(p.x+4,p.y+p.r*1.12); ctx.lineTo(p.x,p.y+p.r*1.0); ctx.fill(); }
+          alive = p.y > -p.r*4; break;
+        case 'heart': case 'note': p.life += dt; p.x += (p.vx+Math.sin(tt*1.8+p.ph)*20)*dt; p.y += p.vy*dt;
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life*2, (p.max-p.life))); ctx.fillStyle=p.c;
+          if(p.k==='heart'){ ctx.shadowColor=p.c; ctx.shadowBlur=12; heart(p.x,p.y,p.r); ctx.shadowBlur=0; }
+          else { ctx.font = `700 ${p.r}px sans-serif`; ctx.shadowColor=p.c; ctx.shadowBlur=14; ctx.fillText(p.ch,p.x,p.y); ctx.shadowBlur=0; }
+          alive = p.life < p.max && p.y > -40; break;
+        case 'star': p.life += dt; { const a = Math.sin(Math.PI*p.life/p.max); ctx.globalAlpha=a; ctx.fillStyle=p.c; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.life);
+          const r=p.r*(.6+a*.6); ctx.beginPath(); for(let i=0;i<8;i++){ const rr = i%2? r*.22 : r; ctx.lineTo(Math.cos(i*Math.PI/4)*rr, Math.sin(i*Math.PI/4)*rr); } ctx.closePath(); ctx.shadowColor=p.c; ctx.shadowBlur=10; ctx.fill(); ctx.restore(); }
+          alive = p.life < p.max; break;
+        case 'bokeh': p.life += dt; p.x += p.vx*dt; p.y += p.vy*dt; { const a = Math.sin(Math.PI*p.life/p.max)*.35; const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); g.addColorStop(0,p.c); g.addColorStop(1,p.c+'00'); ctx.globalAlpha=a; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
+          alive = p.life < p.max; break;
+        case 'rocket': p.y += p.vy*dt; p.vy += 260*dt; ctx.globalAlpha=1; ctx.fillStyle='#fff8d0'; ctx.beginPath(); ctx.arc(p.x,p.y,2.2,0,7); ctx.fill();
+          ctx.fillStyle='rgba(255,220,150,.35)'; ctx.fillRect(p.x-1,p.y,2,18);
+          if(p.vy > -25){ explode(p); alive = false; } break;
+        case 'spark': p.life += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= (1-1.6*dt); p.vy = p.vy*(1-1.6*dt) + 90*dt;
+          ctx.globalCompositeOperation='lighter'; ctx.globalAlpha = Math.max(0, 1-p.life/p.max); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); ctx.globalCompositeOperation='source-over';
+          alive = p.life < p.max; break;
+        case 'flashc': p.life += dt; { const a = 1-p.life/p.max; const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r); g.addColorStop(0,'#ffffff'); g.addColorStop(.3,p.c); g.addColorStop(1,p.c+'00'); ctx.globalAlpha=a*.5; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
+          alive = p.life < p.max; break;
+      }
+      if(alive) keep.push(p);
+    }
+    ctx.globalAlpha = 1; P = keep;
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  return {
+    set(m, inten){ mode = m || 'none'; mult = {low:.5, mid:1, high:2}[inten] || 1; },
+    burst(){
+      for(let i=0;i<5;i++) setTimeout(()=>P.push(rocket(W*(.15+.175*i))), i*260);
+      setTimeout(()=>{ for(let i=0;i<5;i++) setTimeout(()=>P.push(rocket()), i*300); }, 1600);
+      for(let i=0;i<160;i++){ const side = i%2, a = side ? R(-2.4,-1.6) : R(-1.5,-.7), v = R(250,620)*Math.max(.6,S(H));
+        P.push({k:'conf', burst:true, x: side? W+5 : -5, y:H*.85, vx: (side?-1:1)*Math.abs(Math.cos(a))*v, vy: -Math.abs(Math.sin(a))*v, r:R(4,8)*S(H)+2, rot:R(0,6), vr:R(-8,8), ph:R(0,6), c:pick(COL)}); }
+    }
+  };
+}
+
 /* ================= ROUTER ================= */
 const params = new URLSearchParams(location.search);
 const ROOM = params.get('room');
@@ -482,10 +751,67 @@ function startHost(){
 
   const save = ()=>{ LS.set('queue',queue); LS.set('now',now); };
 
+  /* ---------- sự kiện / hoạt cảnh ---------- */
+  let ev = Object.assign({}, EV_DEFAULT, cleanEv(LS.get('event', {})));
+  let manualScene = false, sceneWasShown = false, pausedByScene = false, wishIdx = 0, flashT;
+  const fx = createFX($('#fx'));
+  const fillHost = bindEvForm($('#evFormHost'), p=>setEv(p), (a,t)=>doAct(a,t));
+  const wishList = ()=> String(ev.wishes||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  function applyEv(){
+    $('#stage').dataset.th = ev.theme;
+    $('#scTitle').textContent = ev.name || 'ĐÊM NHẠC KARAOKE';
+    $('#scCompany').textContent = ev.company; $('#scCompany').classList.toggle('hidden', !ev.company);
+    $('#scHost').textContent = ev.host ? 'Đơn vị tổ chức: ' + ev.host : ''; $('#scHost').classList.toggle('hidden', !ev.host);
+    const logo = LS.get('logo', null); $('#scLogo').classList.toggle('hidden', !logo); if(logo) $('#scLogo').src = logo;
+    const parts = [ev.company && '🏢 '+ev.company.toUpperCase(), ev.name && '🎉 '+ev.name, ev.host && '🤝 '+ev.host, ...wishList().map(w=>'💐 '+w), '📱 Quét mã QR để chọn bài'].filter(Boolean);
+    const txt = esc(parts.join('   ✦   '));
+    if($('#tkTrack').dataset.k !== txt){ $('#tkTrack').dataset.k = txt; $('#tkTrack').innerHTML = '<span>'+txt+'</span><span>'+txt+'</span>'; $('#tkTrack').style.setProperty('--tkd', Math.max(18, parts.join('').length*.22)+'s'); }
+    $('#tkTag').textContent = ev.company ? ev.company.toUpperCase().slice(0,28) : '🎤 KARAOKE';
+    $('#ticker').classList.toggle('hidden', !ev.ticker);
+    $('#stage').classList.toggle('hasTicker', !!ev.ticker);
+    fx.set(ev.effect, ev.intensity);
+    fillHost(ev); updateScene(); renderWish(true);
+    const gh = document.querySelector('#host header h1'); gh.innerHTML = '🎤 <span>' + esc(ev.name || 'Karaoke') + '</span> ' + (ev.company ? esc(ev.company) : 'YouTube');
+  }
+  function setEv(p){ Object.assign(ev, cleanEv(p)); LS.set('event', ev); applyEv(); broadcast(); }
+  function renderWish(reset){
+    const w = wishList(); if(!w.length){ $('#scWish').innerHTML=''; return; }
+    if(reset) wishIdx = 0; else wishIdx = (wishIdx+1) % w.length;
+    $('#scWish').innerHTML = '<span>' + esc(w[wishIdx]) + '</span>';
+  }
+  setInterval(()=>{ if($('#scene').classList.contains('on')) renderWish(false); }, 5000);
+  function updateScene(){
+    const show = manualScene || (!now && ev.idleScene);
+    if(show && !sceneWasShown){ $('#scene').classList.remove('on'); void $('#scene').offsetWidth; }
+    $('#scene').classList.toggle('on', show); sceneWasShown = show;
+    $('#scQr').classList.toggle('hidden', location.protocol==='file:');
+    try{
+      if(manualScene && ytReady && now && ytPlayer.getPlayerState()===1){ ytPlayer.pauseVideo(); pausedByScene = true; }
+      if(!manualScene && pausedByScene){ pausedByScene = false; if(ytReady && now) ytPlayer.playVideo(); }
+    }catch(e){}
+  }
+  function doAct(a, text){
+    if(a==='burst'){ fx.burst(); }
+    if(a==='scene'){ manualScene = !manualScene; updateScene(); toast(manualScene?'🎬 Đang hiện màn chào mừng':'🎬 Đã tắt màn chào mừng'); broadcast(); }
+    if(a==='flash' && text){
+      $('#flashText').textContent = text; const f = $('#flash');
+      f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); fx.burst();
+      clearTimeout(flashT); flashT = setTimeout(()=>f.classList.remove('show'), 10000);
+    }
+  }
+  $('#logoIn').onchange = e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = ()=>{ const k = Math.min(1, 400/Math.max(img.width,img.height)); const c = document.createElement('canvas'); c.width = img.width*k; c.height = img.height*k;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); LS.set('logo', c.toDataURL('image/png')); URL.revokeObjectURL(url); applyEv(); toast('Đã lưu logo'); };
+    img.src = url;
+  };
+  $('#logoDel').onclick = ()=>{ LS.set('logo', null); $('#logoIn').value=''; applyEv(); };
+
   /* --- tabs --- */
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('act',x===b));
-    ['search','queue','guest','settings'].forEach(t=>$('#pane-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+    ['search','queue','guest','event','settings'].forEach(t=>$('#pane-'+t).classList.toggle('hidden',t!==b.dataset.tab));
   });
 
   /* --- render --- */
@@ -506,6 +832,7 @@ function startHost(){
     $('#nbWho').textContent = nx && nx.by ? 'Người hát: ' + nx.by : '';
     $('#idle').classList.toggle('hidden', !!now && location.protocol!=='file:');
     if(typeof renderPop==='function') renderPop();
+    updateScene();
 
     $('#queueList').innerHTML = queue.length ? queue.map((s,i)=>songHTML(s,
       `${i>0?`<button class="small gold" data-prio="${s.uid}" title="Đưa lên đầu">⬆ Ưu tiên</button>`:''}
@@ -742,7 +1069,7 @@ function startHost(){
     const url = guestUrl();
     $('#roomCode').textContent = room; $('#guestLink').textContent = url;
     const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(url);
-    $('#qrImg').src = qr; $('#qrMiniImg').src = qr;
+    $('#qrImg').src = qr; $('#qrMiniImg').src = qr; $('#scQrImg').src = qr;
     $('#adminLink').textContent = url + '&admin=1';
     $('#qrAdmin').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data=' + encodeURIComponent(url + '&admin=1');
     $('#fileWarn').classList.toggle('hidden', !(location.protocol==='file:' && !LS.get('baseUrl','')));
@@ -758,7 +1085,7 @@ function startHost(){
   }
   function publicState(){
     const strip = s => s && ({uid:s.uid,id:s.id,title:s.title,channel:s.channel,thumb:s.thumb,by:s.by,prio:s.prio});
-    return {t:'state', now:strip(now), queue:queue.map(strip)};
+    return {t:'state', now:strip(now), queue:queue.map(strip), ev, scene:manualScene};
   }
   function broadcast(){ const st = publicState(); conns.forEach(c=>{ try{ c.conn.send(st); }catch(e){} }); }
 
@@ -795,6 +1122,12 @@ function startHost(){
       }
       renderGuests(); return;
     }
+    if(d.t==='ev' || d.t==='fx'){
+      if(!info || !info.admin){ conn.send({t:'msg', text:'⛔ Bạn không có quyền quản trị'}); return; }
+      if(d.t==='ev' && d.ev && typeof d.ev==='object') setEv(d.ev);
+      if(d.t==='fx') doAct(String(d.op), String(d.text||'').slice(0,160));
+      return;
+    }
     if(d.t==='cmd'){
       if(!info || !info.admin){ conn.send({t:'msg', text:'⛔ Bạn không có quyền quản trị'}); return; }
       const i = queue.findIndex(s=>s.uid===d.uid);
@@ -827,7 +1160,7 @@ function startHost(){
     }
   }
 
-  render(); openPeer();
+  applyEv(); render(); openPeer();
 }
 
 /* ================= GUEST ================= */
@@ -844,8 +1177,11 @@ function startGuest(room){
     if(pw === null){ conn.send({t:'hello', name}); return; }
     conn.send({t:'hello', name, admin:true, pw}); LS.set('adminPw', pw);
   }
+  const fillAdmin = bindEvForm($('#evFormAdmin'), p=>{ if(isAdmin) conn.send({t:'ev', ev:p}); }, (a,t)=>{ if(isAdmin) conn.send({t:'fx', op:a, text:t}); });
   function setAdmin(v){
     isAdmin = v;
+    $('#gEvTab').classList.toggle('hidden', !v);
+    if(!v && !$('#gpane-event').classList.contains('hidden')) document.querySelector('[data-gtab="search"]').click();
     $('#adminBar').classList.toggle('hidden', !v);
     $('#gBadge').textContent = (v?'👑 Quản trị · ':'') + 'Phòng ' + room;
     render();
@@ -872,7 +1208,7 @@ function startGuest(room){
 
   document.querySelectorAll('[data-gtab]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('[data-gtab]').forEach(x=>x.classList.toggle('act',x===b));
-    ['search','queue'].forEach(t=>$('#gpane-'+t).classList.toggle('hidden',t!==b.dataset.gtab));
+    ['search','queue','event'].forEach(t=>$('#gpane-'+t).classList.toggle('hidden',t!==b.dataset.gtab));
   });
 
   function render(){
@@ -910,7 +1246,8 @@ function startGuest(room){
         sendHello();
       });
       conn.on('data', d=>{
-        if(d.t==='state'){ state = d; render(); }
+        if(d.t==='state'){ state = d; render();
+          if(d.ev){ fillAdmin(d.ev); document.querySelector('#guest header h1').innerHTML = '🎤 <span>' + esc(d.ev.name || 'Chọn bài') + '</span>'; } }
         if(d.t==='results' && pending[d.rid]){ pending[d.rid](d); delete pending[d.rid]; }
         if(d.t==='msg') toast(d.text);
         if(d.t==='role'){
